@@ -64,8 +64,8 @@ function render(i, o) {
       shade(0, y, w, d, true);
     }
     for (let x of [w / 2 - d / 2, w / 2 + d / 2]) {
-      rect(x - 6, h * 0.59, 12, 65, "#726c61");
-      shade(x - 6, h * 0.59, 12, 65);
+      rect(x - 6, h * (o.handleHeight / 100), 12, 65, "#726c61");
+      shade(x - 6, h * (o.handleHeight / 100), 12, 65);
     }
   } else if (i === 2 || i === 3) {
     c.shadowColor = "#221a1340";
