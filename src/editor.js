@@ -210,4 +210,53 @@ $("export").onclick = () => {
   a.href = cv.toDataURL();
   a.click();
 };
+let keyboardMove = null;
+
+document.addEventListener("keydown", (e) => {
+  const directions = {
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+  };
+
+  if (!directions[e.key] || e.ctrlKey || e.metaKey || e.altKey)
+    return;
+
+  if (e.target.closest?.("input, textarea, select, [contenteditable]"))
+    return;
+
+  const o = state[sel];
+  if (!sel || drag || o.locked || o.hidden || !o.a)
+    return;
+
+  e.preventDefault();
+
+  const step = e.shiftKey ? 10 : 1;
+  const [dx, dy] = directions[e.key];
+
+  const x = bound(o.x + dx * step, -1080, 1080);
+  const y = bound(o.y + dy * step, -1080, 1080);
+
+  if (x === o.x && y === o.y) return;
+
+  if (!e.repeat || keyboardMove?.key !== e.key ||
+      keyboardMove?.layer !== o) {
+    save();
+  }
+
+  keyboardMove = { key: e.key, layer: o };
+
+  o.x = x;
+  o.y = y;
+  sync();
+});
+
+document.addEventListener("keyup", (e) => {
+  if (keyboardMove?.key === e.key) keyboardMove = null;
+});
+
+window.addEventListener("blur", () => {
+  keyboardMove = null;
+});
 sync();
