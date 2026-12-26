@@ -28,11 +28,13 @@ function sync() {
     ["h", "Высота", 1, sel === 3 && !o.img ? 70 : 2160],
     ["x", "По горизонтали", -1080, 1080],
     ["y", "По вертикали", -1080, 1080],
+    ["handleHeight", "Высота ручек", 40, 70],
     ["color", "Цвет"],
   ]) {
     if (
       (!sel && ["x", "y", "w", "h"].includes(key)) ||
-      (o.img && key === "color")
+            (o.img && key === "color") ||
+      (key === "handleHeight" && (sel !== 1 || o.img))
     )
       continue;
     let el = document.createElement("label");
@@ -48,7 +50,7 @@ function sync() {
     inp.value = o[key];
     let update = () =>
       (out.textContent =
-        o[key] + (key === "a" ? " %" : key === "color" ? "" : " px"));
+       o[key] + (["a", "handleHeight"].includes(key) ? " %" : key === "color" ? "" : " px"));
     update();
     if (["x", "y", "w", "h"].includes(key)) {
       inp.disabled = !!o.locked;
