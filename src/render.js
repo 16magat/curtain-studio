@@ -1,0 +1,143 @@
+function rect(x, y, w, h, col) {
+  c.fillStyle = col;
+  c.fillRect(x, y, w, h);
+}
+function shade(x, y, w, h, vertical = false) {
+  let g = c.createLinearGradient(
+    x,
+    y,
+    vertical ? x : x + w,
+    vertical ? y + h : y,
+  );
+  ["#29170977", "#fff3", "#fff6", "#fff1", "#36200f55"].forEach((v, i) =>
+    g.addColorStop(i / 4, v),
+  );
+  rect(x, y, w, h, g);
+}
+function render(i, o) {
+  let { w, h, color: k, img } = o;
+  if (img) {
+    if (i === 0) {
+      let s = Math.max(w / img.width, h / img.height);
+      c.drawImage(
+        img,
+        (w - img.width * s) / 2,
+        (h - img.height * s) / 2,
+        img.width * s,
+        img.height * s,
+      );
+    } else c.drawImage(img, 0, 0, w, h);
+    return;
+  }
+  if (i === 0) return rect(0, 0, w, h, k);
+  if (i === 1) {
+    let g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#dbe9ef");
+    g.addColorStop(0.52, "#eef2ed");
+    g.addColorStop(1, "#93a487");
+    rect(0, 0, w, h, g);
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, w, h);
+    c.clip();
+    c.filter = "blur(19px)";
+    for (let j = 0; j < 44; j++) {
+      c.beginPath();
+      c.arc(
+        (j * 193) % w,
+        h * (0.45 + 0.49 * Math.abs(Math.sin(j))),
+        30 + j,
+        0,
+        7,
+      );
+      c.fillStyle = ["#a2ac8166", "#f4eec288", "#6c937366"][j % 3];
+      c.fill();
+    }
+    c.restore();
+    let d = Math.min(w, h) * 0.049;
+    for (let x of [0, w / 2 - d, w / 2, w - d]) {
+      rect(x, 0, d, h, k);
+      shade(x, 0, d, h);
+    }
+    for (let y of [0, h - d]) {
+      rect(0, y, w, d, k);
+      shade(0, y, w, d, true);
+    }
+    for (let x of [w / 2 - d / 2, w / 2 + d / 2]) {
+      rect(x - 6, h * 0.59, 12, 65, "#726c61");
+      shade(x - 6, h * 0.59, 12, 65);
+    }
+  } else if (i === 2 || i === 3) {
+    c.shadowColor = "#221a1340";
+    c.shadowBlur = 14;
+    c.shadowOffsetY = 9;
+    rect(0, 0, w, h, k);
+    c.shadowColor = "transparent";
+    shade(0, 0, w, h, true);
+    if (i === 3)
+      for (let x of [0, w]) {
+        c.beginPath();
+        c.arc(x, h, 1.05 * h, 0, 7);
+        c.fillStyle = k;
+        c.fill();
+      }
+  } else if (i === 4) {
+    rect(0, 0, w, h, k);
+    for (let j = 0; j < 22; j++) {
+      let x = (j * w) / 22;
+      c.globalAlpha = o.a / 500;
+      shade(x, 0, w / 22, h);
+      rect(x + 6, 0, 2, h, "#72756e");
+    }
+    c.globalAlpha = o.a / 100;
+    rect(0, h - 12, w, 5, "#dfded8");
+  } else {
+    for (let side of [0, 1]) {
+      c.save();
+      if (side) {
+        c.translate(w, 0);
+        c.scale(-1, 1);
+      }
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(w * 0.29, 0);
+      c.bezierCurveTo(
+        w * 0.28,
+        h * 0.4,
+        w * 0.12,
+        h * 0.52,
+        w * 0.11,
+        h * 0.68,
+      );
+      c.quadraticCurveTo(w * 0.12, h * 0.86, w * 0.21, h);
+      c.lineTo(0, h);
+      c.closePath();
+      c.clip();
+      rect(0, 0, w, h, k);
+      for (let j = 0; j < 6; j++) shade(j * w * 0.048, 0, w * 0.048, h);
+      rect(0, h * 0.66, w * 0.14, h * 0.04, "#76563c");
+      shade(0, h * 0.66, w * 0.14, h * 0.04, true);
+      c.restore();
+    }
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(w, 0);
+    c.lineTo(w, h * 0.19);
+    c.quadraticCurveTo(w * 0.5, h * 0.04, 0, h * 0.19);
+    c.closePath();
+    c.clip();
+    rect(0, 0, w, h, k);
+    for (let j = 0; j < 23; j++) shade((j * w) / 23, 0, w / 23, h * 0.2);
+  }
+}
+function draw() {
+  c.clearRect(0, 0, 1080, 1080);
+  state.forEach((o, i) => {
+    if (!o.a || o.hidden) return;
+    c.save();
+    c.translate(o.x, o.y);
+    c.globalAlpha = o.a / 100;
+    render(i, o);
+    c.restore();
+  });
+}

@@ -1,0 +1,37 @@
+const $ = (id) => document.getElementById(id),
+  cv = document.querySelector("canvas"),
+  c = cv.getContext("2d");
+const layer = (name, x, y, w, h, color, a = 100) => ({
+  name,
+  x,
+  y,
+  w,
+  h,
+  color,
+  a,
+});
+const base = [
+  layer("Фон", 0, 0, 1080, 1080, "#ffffff"),
+  layer("Окно", 182, 110, 716, 760, "#915e3c"),
+  layer("Подоконник", 145, 870, 790, 26, "#915e3c"),
+  layer("Карниз", 118, 48, 844, 20, "#bc9060"),
+  layer("Вуаль", 165, 65, 750, 788, "#ffffff", 72),
+  layer("Штора", 141, 44, 798, 865, "#ac9076"),
+];
+const hints = [
+  "Фото заполняет фон с обрезкой по краям.",
+  "Для готового фото с подоконником скройте лишний слой.",
+  "Можно заменить своим PNG.",
+  "Настройте ширину и цвет штанги.",
+  "Загрузите полупрозрачную ткань отдельным PNG.",
+  "Для целой шторы с вуалью скройте демо-вуаль. Лучше использовать PNG без фона.",
+];
+let state = structuredClone(base),
+  sel = 5,
+  historyList = [],
+  drag = null;
+function save() {
+  historyList.push(state.map((o) => ({ ...o })));
+  if (historyList.length > 18) historyList.shift();
+  $("undo").disabled = false;
+}

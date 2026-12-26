@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Curtain Studio</title>
+  <link rel="stylesheet" href="src/style.css" />
+  <header>
+    <strong><b>Ⅲ</b> Curtain Studio</strong>
+    <div class="row">
+      <button id="undo">↶ Назад</button
+      ><button id="export" class="primary">↓ Скачать PNG</button>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <h3>Слои</h3>
+      <div id="layers"></div>
+      <hr />
+      <h3>Сцена</h3>
+      <select id="preset" aria-label="Шаблон окна">
+        <option value="#f6f5f0">Белое окно</option>
+        <option value="#915e3c">Орех</option>
+        <option value="#383e42">Графит</option>
+      </select>
+      <p>
+        Цвет применяется к рисованной раме и подоконнику. Чтобы скрыть слой,
+        поставьте непрозрачность 0 %.
+      </p>
+      <hr />
+      <button id="reset">Вернуть демо</button>
+      <p id="status" role="status"></p>
+    </aside>
+    <section>
+      <article>
+        <footer>Товарное фото <span>1080 × 1080 px</span></footer>
+        <canvas
+          width="1080"
+          height="1080"
+          aria-label="Предпросмотр товара"
+        ></canvas>
+        <footer>Перетащите выбранный слой на холсте</footer>
+      </article>
+    </section>
+    <aside>
+      <h3>Настройки слоя</h3>
+      <h2 id="title"></h2>
+      <button id="upload" class="primary">↑ Загрузить фото</button
+      ><input
+        id="file"
+        type="file"
+        accept="image/png,image/webp,image/jpeg"
+        hidden
+      />
+      <p id="help"></p>
+      <div id="tools">
+        <button id="hide"></button>
+        <button id="lock"></button>
+        <button id="ratio"></button>
+        <button id="rod">К оси карниза</button>
+        <button id="sill">Низ к подоконнику</button>
+      </div>
+      <div id="fields"></div>
+      <button id="center">По центру окна</button
+      ><button id="remove">Сбросить слой</button>
+      <p>
+        Файлы остаются на устройстве. Скачайте результат до закрытия страницы.
+      </p>
+    </aside>
+  </main>
+  <script src="src/scene.js"></script>
+  <script src="src/render.js"></script>
+  <script src="src/tools.js"></script>
+  <script src="src/editor.js"></script>
+</html>
