@@ -18,6 +18,7 @@ function render(i, o) {
   let { w, h, color: k, img } = o;
   if (img) {
     c.save();
+    c.filter = `brightness(${o.brightness ?? 100}%)`;
 
     if (o.flipHorizontal) {
       c.translate(w, 0);
