@@ -31,6 +31,17 @@ function refreshTools(o) {
       sync();
     };
   }
+    const flip = $("flip");
+  flip.hidden = !o.img;
+  flip.disabled = !!o.locked;
+  flip.setAttribute("aria-pressed", String(!!o.flipHorizontal));
+
+  flip.onclick = () => {
+    if (!o.img || o.locked) return;
+    save();
+    o.flipHorizontal = !o.flipHorizontal;
+    sync();
+  };
   $("rod").hidden = $("sill").hidden = !hasFabric;
   for (const id of ["ratio", "center", "rod", "sill", "upload"])
     $(id).disabled = !!o.locked;
