@@ -24,6 +24,7 @@ function sync() {
   });
   for (let [key, label, min, max] of [
     ["a", "Непрозрачность", 0, 100],
+    ["brightness", "Яркость", 0, 200],
     ["w", "Ширина", 1, 2160],
     ["h", "Высота", 1, sel === 3 && !o.img ? 70 : 2160],
     ["x", "По горизонтали", -1080, 1080],
@@ -34,6 +35,7 @@ function sync() {
     if (
       (!sel && ["x", "y", "w", "h"].includes(key)) ||
             (o.img && key === "color") ||
+            (key === "brightness" && !o.img) ||
       (key === "handleHeight" && (sel !== 1 || o.img))
     )
       continue;
@@ -50,7 +52,7 @@ function sync() {
     inp.value = o[key];
     let update = () =>
       (out.textContent =
-       o[key] + (["a", "handleHeight"].includes(key) ? " %" : key === "color" ? "" : " px"));
+          o[key] + (["a", "handleHeight", "brightness"].includes(key) ? " %" : key === "color" ? "" : " px"));
     update();
     if (["x", "y", "w", "h"].includes(key)) {
       inp.disabled = !!o.locked;
@@ -100,6 +102,18 @@ function sync() {
       if (key === "a" || key === "color") sync();
     };
     $("fields").append(el);
+        if (key === "brightness") {
+      const reset = document.createElement("button");
+      reset.type = "button";
+      reset.textContent = "Сбросить яркость";
+      reset.onclick = () => {
+        if (o.brightness === 100) return;
+        save();
+        o.brightness = 100;
+        sync();
+      };
+      $("fields").append(reset);
+    }
   }
   draw();
 }
@@ -150,6 +164,7 @@ $("file").onchange = async (e) => {
     save();
     let o = state[i];
     o.img = img;
+    o.brightness = 100;
     o.flipHorizontal = false;
     o.hidden = false;
     o.ratio = null;
