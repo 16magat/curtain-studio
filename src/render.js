@@ -17,6 +17,12 @@ function shade(x, y, w, h, vertical = false) {
 function render(i, o) {
   let { w, h, color: k, img } = o;
   if (img) {
+    c.save();
+
+    if (o.flipHorizontal) {
+      c.translate(w, 0);
+      c.scale(-1, 1);
+    }
     if (i === 0) {
       let s = Math.max(w / img.width, h / img.height);
       c.drawImage(
@@ -27,6 +33,7 @@ function render(i, o) {
         img.height * s,
       );
     } else c.drawImage(img, 0, 0, w, h);
+    c.restore();
     return;
   }
   if (i === 0) return rect(0, 0, w, h, k);
