@@ -150,6 +150,7 @@ $("file").onchange = async (e) => {
     save();
     let o = state[i];
     o.img = img;
+    o.flipHorizontal = false;
     o.hidden = false;
     o.ratio = null;
     o.a = 100;
