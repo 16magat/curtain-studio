@@ -32,7 +32,10 @@
       hidden: !!o.hidden, locked: !!o.locked,
       flipHorizontal: !!o.flipHorizontal, ratio: o.ratio || null,
     };
-    if (i === 1) layer.handleHeight = o.handleHeight ?? 59;
+    if (i === 1) {
+      layer.handleHeight = o.handleHeight ?? 59;
+      layer.exteriorBlur = o.exteriorBlur ?? 0;
+    }
     if (i === 4 || i === 5) layer.sillOffset = o.sillOffset ?? 0;
     return layer;
   }
@@ -48,7 +51,9 @@
       within(o.a, 0, 100) && within(o.brightness, 0, 200) &&
       ["hidden", "locked", "flipHorizontal"].every(k => typeof o[k] === "boolean") &&
       (o.ratio === null || within(o.ratio, 1 / 2160, 2160)) &&
-      (i !== 1 || within(o.handleHeight, 40, 70)) &&
+      (i !== 1 || (within(o.handleHeight, 40, 70) &&
+        (o.exteriorBlur === undefined ||
+          (Number.isInteger(o.exteriorBlur) && within(o.exteriorBlur, 0, 20))))) &&
       ((i !== 4 && i !== 5) || within(o.sillOffset, -60, 60));
   }
 

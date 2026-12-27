@@ -1,22 +1,103 @@
-// One centered cover crop across both panes, clipped to their actual glass area.
-function drawWindowExterior(ctx, img, w, h, frame) {
+// Extra blur, in canvas pixels. Keep older layer data at the original 0 px.
+function exteriorBlurValue(value) {
+  return Number.isFinite(value) ? Math.max(0, Math.min(20, Math.round(value))) : 0;
+}
+
+function glassPath(ctx, w, h, frame) {
+  const paneWidth = w / 2 - 2 * frame;
+  const glassHeight = h - 2 * frame;
+  ctx.rect(frame, frame, paneWidth, glassHeight);
+  ctx.rect(w / 2 + frame, frame, paneWidth, glassHeight);
+}
+
+// One centered cover crop across both panes.
+function paintExteriorPhoto(ctx, img, w, h, frame) {
   const glassWidth = w - 2 * frame;
   const glassHeight = h - 2 * frame;
-  const paneWidth = w / 2 - 2 * frame;
   const scale = Math.max(glassWidth / img.naturalWidth, glassHeight / img.naturalHeight);
   const width = img.naturalWidth * scale;
   const height = img.naturalHeight * scale;
+  ctx.drawImage(img, (w - width) / 2, (h - height) / 2, width, height);
+}
 
+function paintDemoExterior(ctx, w, h) {
+  // Preserve the original stylized demonstration landscape.
+  ctx.filter = "blur(19px)";
+  for (let j = 0; j < 44; j++) {
+    ctx.beginPath();
+    ctx.arc((j * 193) % w, h * (0.45 + 0.49 * Math.abs(Math.sin(j))), 30 + j, 0, 7);
+    ctx.fillStyle = ["#a2ac8166", "#f4eec288", "#6c937366"][j % 3];
+    ctx.fill();
+  }
+}
+
+// Build a seamless, edge-extended image before filtering. The padding exceeds
+// four times the maximum blur radius, so the transparent canvas edge stays out
+// of the glass. Reuse it across slider updates and moves of the same window.
+const exteriorPadding = 82;
+let exteriorBuffer;
+function paddedExterior(img, w, h, frame) {
+  if (exteriorBuffer && exteriorBuffer.img === img &&
+      exteriorBuffer.w === w && exteriorBuffer.h === h) return exteriorBuffer.canvas;
+  const width = Math.ceil(w - 2 * frame), height = Math.ceil(h - 2 * frame);
+  const source = document.createElement("canvas");
+  source.width = width;
+  source.height = height;
+  const sc = source.getContext("2d");
+  sc.scale(width / (w - 2 * frame), height / (h - 2 * frame));
+  sc.translate(-frame, -frame);
+  if (img) paintExteriorPhoto(sc, img, w, h, frame);
+  else paintDemoExterior(sc, w, h);
+
+  const pad = exteriorPadding;
+  const canvas = document.createElement("canvas");
+  canvas.width = width + 2 * pad;
+  canvas.height = height + 2 * pad;
+  const pc = canvas.getContext("2d");
+  // Copy the center and stretch its edge rows, columns and corner pixels.
+  // No new color is introduced and transparency within PNGs is retained.
+  pc.imageSmoothingEnabled = false;
+  const columns = [[0, 1, 0, pad], [0, width, pad, width], [width - 1, 1, pad + width, pad]];
+  const rows = [[0, 1, 0, pad], [0, height, pad, height], [height - 1, 1, pad + height, pad]];
+  for (const [sx, sw, dx, dw] of columns)
+    for (const [sy, sh, dy, dh] of rows)
+      pc.drawImage(source, sx, sy, sw, sh, dx, dy, dw, dh);
+  exteriorBuffer = { img, w, h, canvas };
+  return canvas;
+}
+
+function drawWindowExterior(ctx, img, w, h, frame, blur = 0) {
   ctx.save();
   ctx.beginPath();
-  ctx.rect(frame, frame, paneWidth, glassHeight);
-  ctx.rect(w / 2 + frame, frame, paneWidth, glassHeight);
+  glassPath(ctx, w, h, frame);
   ctx.clip();
-  // A future blur filter can be applied here without affecting the frame.
-  ctx.drawImage(img, frame + (glassWidth - width) / 2,
-    frame + (glassHeight - height) / 2, width, height);
+  if (blur > 0) {
+    const padded = paddedExterior(img, w, h, frame);
+    const sx = (w - 2 * frame) / (padded.width - 2 * exteriorPadding);
+    const sy = (h - 2 * frame) / (padded.height - 2 * exteriorPadding);
+    ctx.filter = `blur(${blur}px)`;
+    ctx.drawImage(padded, frame - exteriorPadding * sx, frame - exteriorPadding * sy,
+      padded.width * sx, padded.height * sy);
+  } else {
+    paintExteriorPhoto(ctx, img, w, h, frame);
+  }
   ctx.restore();
 }
+
+function drawDemoExterior(ctx, w, h, frame, blur) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, w, h);
+  // With additional blur keep the original rendering behind the frame, even
+  // when the entire window layer is semi-transparent.
+  if (blur > 0) glassPath(ctx, w, h, frame);
+  ctx.clip("evenodd");
+  paintDemoExterior(ctx, w, h);
+  ctx.restore();
+  if (blur > 0) drawWindowExterior(ctx, null, w, h, frame, blur);
+}
+
+let exteriorBlurGesture = null;
 
 function refreshExteriorTools(o) {
   const available = sel === 1 && !o.img;
@@ -24,6 +105,11 @@ function refreshExteriorTools(o) {
   $("exterior-upload").disabled = !available || !!o.locked;
   $("exterior-reset").disabled = !available || !!o.locked || !o.exteriorImg;
   $("exterior-status").textContent = available && o.exteriorImg ? "Пейзаж загружен." : "";
+  const blur = exteriorBlurValue(o.exteriorBlur);
+  $("exterior-blur").value = blur;
+  $("exterior-blur").disabled = !available || !!o.locked;
+  $("exterior-blur-value").textContent = blur + " px";
+  exteriorBlurGesture = null;
 }
 
 (() => {
@@ -31,6 +117,22 @@ function refreshExteriorTools(o) {
   const status = $("exterior-status");
   let request = 0;
   const editable = () => !state[1].img && !state[1].locked;
+
+  const blurSlider = $("exterior-blur");
+  blurSlider.oninput = () => {
+    if (sel !== 1 || !editable()) return;
+    const layer = state[1];
+    const value = exteriorBlurValue(+blurSlider.value);
+    if (value === exteriorBlurValue(layer.exteriorBlur)) return;
+    if (exteriorBlurGesture !== layer) {
+      save();
+      exteriorBlurGesture = layer;
+    }
+    layer.exteriorBlur = value;
+    $("exterior-blur-value").textContent = value + " px";
+    draw();
+  };
+  blurSlider.onchange = blurSlider.onblur = () => { exteriorBlurGesture = null; };
 
   $("exterior-upload").onclick = () => {
     if (sel === 1 && editable()) input.click();
