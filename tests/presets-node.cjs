@@ -69,6 +69,7 @@ app.save("  ");
 assert.match(app.message(), /Введите название/);
 app.evaluate(`
   state[5].img = {src: "data:image/png;base64,very-private"};
+  state[2].sillTexture = {src: "data:image/png;base64,private-material"};
   Object.assign(state[1], {x: 203, color: "#383e42", handleHeight: 65, exteriorBlur: 12});
   Object.assign(state[4], {hidden: true, sillOffset: -22});
   Object.assign(state[5], {x: 214, y: 38, w: 600, h: 800, a: 72,
@@ -77,12 +78,15 @@ app.evaluate(`
 app.save("A");
 assert.equal(stored().length, 1);
 assert.ok(!storage.get(key).includes("data:image"));
+assert.ok(!("sillTexture" in stored()[0].layers[2]));
 assert.equal(stored()[0].layers[5].brightness, 140);
 assert.equal(stored()[0].layers[1].handleHeight, 65);
 assert.equal(stored()[0].layers[1].exteriorBlur, 12);
 assert.equal(app.evaluate("historyList.length"), 0);
 
 app.evaluate(`
+  const currentMaterial = {src: "new-material"};
+  state[2].sillTexture = currentMaterial;
   const currentPhoto = {src: "new-photo"};
   state[5].img = currentPhoto;
   state[1].exteriorBlur = 20;
@@ -96,6 +100,7 @@ assert.equal(stored()[0].layers[5].x, 214);
 app.select("A");
 app.click("apply");
 assert.equal(app.evaluate("state[5].img === currentPhoto"), true);
+assert.equal(app.evaluate("state[2].sillTexture === currentMaterial"), true);
 assert.equal(app.evaluate("state[5].x"), 214);
 assert.equal(app.evaluate("state[5].locked && state[5].flipHorizontal"), true);
 assert.equal(app.evaluate("state[5].w"), 600);
@@ -103,6 +108,7 @@ assert.equal(app.evaluate("state[1].exteriorBlur"), 12);
 assert.equal(app.evaluate("historyList.length"), 1);
 app.evaluate("state = historyList.pop()");
 assert.equal(app.evaluate("state[5].img === currentPhoto && state[5].x === 350"), true);
+assert.equal(app.evaluate("state[2].sillTexture === currentMaterial"), true);
 assert.equal(app.evaluate("state[1].exteriorBlur"), 20);
 
 app.select("A");
