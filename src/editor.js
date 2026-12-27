@@ -234,12 +234,6 @@ cv.onlostpointercapture = () => {
   drag = null;
   sync();
 };
-$("export").onclick = () => {
-  let a = document.createElement("a");
-  a.download = "curtain-1080.png";
-  a.href = cv.toDataURL();
-  a.click();
-};
 let keyboardMove = null;
 
 document.addEventListener("keydown", (e) => {
