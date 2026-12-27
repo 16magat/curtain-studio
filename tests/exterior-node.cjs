@@ -14,7 +14,8 @@ for (const method of ["save", "restore", "beginPath", "rect", "clip", "drawImage
   "bezierCurveTo", "quadraticCurveTo", "closePath", "clearRect"])
   ctx[method] = (...args) => calls.push([method, ...args]);
 
-const elements = new Map(), revoked = [];
+const elements = new Map(), revoked = [], bufferCalls = [];
+let canvasCount = 0;
 let picked = 0, pendingDecode = null;
 const document = {
   getElementById(id) {
@@ -22,6 +23,14 @@ const document = {
     return elements.get(id);
   },
   querySelector() { return { getContext: () => ctx }; },
+  createElement(tag) {
+    assert.equal(tag, "canvas");
+    canvasCount++;
+    const bufferContext = {};
+    for (const method of ["scale", "translate", "drawImage", "beginPath", "arc", "fill"])
+      bufferContext[method] = (...args) => bufferCalls.push([method, ...args]);
+    return { getContext: () => bufferContext };
+  },
 };
 class TestImage {
   naturalWidth = 800;
@@ -137,5 +146,33 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} != ${b}`);
   assert.equal(get("window-exterior").hidden,true);
   await upload("ignored", "image/png");
   assert.equal(evaluate("!!state[1].exteriorImg"), false);
+  evaluate("state = structuredClone(base); sel = 1; sync()");
+  const slider = get("exterior-blur");
+  assert.equal(slider.value, 0);
+  assert.equal(slider.disabled, false);
+  const initialHistory = evaluate("historyList.length");
+  for (const value of ["12", "20"]) {
+    slider.value = value;
+    slider.oninput();
+  }
+  assert.equal(evaluate("state[1].exteriorBlur"), 20);
+  assert.equal(get("exterior-blur-value").textContent, "20 px");
+  assert.equal(evaluate("historyList.length"), initialHistory + 1);
+  assert.equal(canvasCount, 2, "reuse the padded buffer during slider updates");
+  assert.equal(bufferCalls.filter(call => call[0] === "drawImage").length, 9);
+  slider.onchange();
+  evaluate("state = historyList.pop(); sync()");
+  assert.equal(slider.value, 0);
+  evaluate("state[1].locked = true; sync()");
+  assert.equal(slider.disabled, true);
+  slider.value = "20";
+  slider.oninput();
+  assert.equal(evaluate("state[1].exteriorBlur"), 0);
+  evaluate("state[1].locked = false; state[1].img = {}; sync()");
+  assert.equal(slider.disabled, true);
+  for (const [value, expected] of [[-2,0],[12,12],[99,20],[NaN,0]]) {
+    assert.equal(evaluate(`exteriorBlurValue(${value})`), expected);
+  }
+  console.log("PASS: blur bounds, grouped Undo, locked and photo-only window isolation, edge padding, buffer reuse");
   console.log("PASS: centered cover, two-pane clipping, frame/handle order, default view, file handling, Undo, stale loads and photo-window isolation");
 })().catch(error => { console.error(error); process.exitCode = 1; });

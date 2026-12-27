@@ -69,7 +69,7 @@ app.save("  ");
 assert.match(app.message(), /Введите название/);
 app.evaluate(`
   state[5].img = {src: "data:image/png;base64,very-private"};
-  Object.assign(state[1], {x: 203, color: "#383e42", handleHeight: 65});
+  Object.assign(state[1], {x: 203, color: "#383e42", handleHeight: 65, exteriorBlur: 12});
   Object.assign(state[4], {hidden: true, sillOffset: -22});
   Object.assign(state[5], {x: 214, y: 38, w: 600, h: 800, a: 72,
     brightness: 140, flipHorizontal: true, locked: true, ratio: .75, sillOffset: 27});
@@ -79,11 +79,13 @@ assert.equal(stored().length, 1);
 assert.ok(!storage.get(key).includes("data:image"));
 assert.equal(stored()[0].layers[5].brightness, 140);
 assert.equal(stored()[0].layers[1].handleHeight, 65);
+assert.equal(stored()[0].layers[1].exteriorBlur, 12);
 assert.equal(app.evaluate("historyList.length"), 0);
 
 app.evaluate(`
   const currentPhoto = {src: "new-photo"};
   state[5].img = currentPhoto;
+  state[1].exteriorBlur = 20;
   Object.assign(state[5], {x: 350, brightness: 100, locked: false, flipHorizontal: false});
 `);
 app.save("B");
@@ -97,9 +99,11 @@ assert.equal(app.evaluate("state[5].img === currentPhoto"), true);
 assert.equal(app.evaluate("state[5].x"), 214);
 assert.equal(app.evaluate("state[5].locked && state[5].flipHorizontal"), true);
 assert.equal(app.evaluate("state[5].w"), 600);
+assert.equal(app.evaluate("state[1].exteriorBlur"), 12);
 assert.equal(app.evaluate("historyList.length"), 1);
 app.evaluate("state = historyList.pop()");
 assert.equal(app.evaluate("state[5].img === currentPhoto && state[5].x === 350"), true);
+assert.equal(app.evaluate("state[1].exteriorBlur"), 20);
 
 app.select("A");
 app.get("name").value = "B";
@@ -109,10 +113,15 @@ app.get("name").value = "Renamed";
 app.click("rename");
 assert.deepEqual(stored().map(p => p.name), ["Renamed", "B"]);
 
+// Simulate an existing v1 preset created before exterior blur was introduced.
+const oldPresets = JSON.parse(storage.get(key));
+delete oldPresets.presets.find(p => p.name === "Renamed").layers[1].exteriorBlur;
+storage.set(key, JSON.stringify(oldPresets));
 app = runApp(); // Reload without a photo, using the same storage.
 app.select("Renamed");
 app.click("apply");
 assert.equal(app.evaluate("state[5].x === 214 && !state[5].img"), true);
+assert.equal(app.evaluate("state[1].exteriorBlur"), 0);
 app.evaluate("state = historyList.pop()");
 app.select("Renamed");
 app.answers.push(true);
