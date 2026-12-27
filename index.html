@@ -49,6 +49,20 @@
       <hr />
       <button id="reset">Вернуть демо</button>
       <p id="status" role="status"></p>
+      <hr />
+      <h3>Мои шаблоны</h3>
+      <div id="custom-presets">
+        <label for="custom-preset-name">Название шаблона</label>
+        <input id="custom-preset-name" type="text" maxlength="80"
+          placeholder="Например, Орех" />
+        <button id="custom-preset-save">Сохранить шаблон</button>
+        <label for="custom-preset-list">Сохранённые шаблоны</label>
+        <select id="custom-preset-list"></select>
+        <button id="custom-preset-apply" disabled>Применить</button>
+        <button id="custom-preset-rename" disabled>Переименовать</button>
+        <button id="custom-preset-delete" disabled>Удалить</button>
+        <p id="custom-preset-status" role="status"></p>
+      </div>
     </aside>
     <section>
       <article>
@@ -105,4 +119,5 @@
   <script src="src/editor.js"></script>
   <script src="src/guides.js"></script>
   <script src="src/export.js"></script>
+  <script src="src/presets.js"></script>
 </html>
