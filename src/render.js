@@ -44,25 +44,29 @@ function render(i, o) {
     g.addColorStop(0.52, "#eef2ed");
     g.addColorStop(1, "#93a487");
     rect(0, 0, w, h, g);
-    c.save();
-    c.beginPath();
-    c.rect(0, 0, w, h);
-    c.clip();
-    c.filter = "blur(19px)";
-    for (let j = 0; j < 44; j++) {
-      c.beginPath();
-      c.arc(
-        (j * 193) % w,
-        h * (0.45 + 0.49 * Math.abs(Math.sin(j))),
-        30 + j,
-        0,
-        7,
-      );
-      c.fillStyle = ["#a2ac8166", "#f4eec288", "#6c937366"][j % 3];
-      c.fill();
-    }
-    c.restore();
     let d = Math.min(w, h) * 0.049;
+    if (o.exteriorImg) {
+      drawWindowExterior(c, o.exteriorImg, w, h, d);
+    } else {
+      c.save();
+      c.beginPath();
+      c.rect(0, 0, w, h);
+      c.clip();
+      c.filter = "blur(19px)";
+      for (let j = 0; j < 44; j++) {
+        c.beginPath();
+        c.arc(
+          (j * 193) % w,
+          h * (0.45 + 0.49 * Math.abs(Math.sin(j))),
+          30 + j,
+          0,
+          7,
+        );
+        c.fillStyle = ["#a2ac8166", "#f4eec288", "#6c937366"][j % 3];
+        c.fill();
+      }
+      c.restore();
+    }
     for (let x of [0, w / 2 - d, w / 2, w - d]) {
       rect(x, 0, d, h, k);
       shade(x, 0, d, h);

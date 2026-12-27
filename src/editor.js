@@ -1,6 +1,7 @@
 function sync() {
   const o = state[sel];
   refreshTools(o);
+  refreshExteriorTools(o);
   $("title").textContent = o.name;
   $("help").textContent = hints[sel];
   $("layers").replaceChildren();
