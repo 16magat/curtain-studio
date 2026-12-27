@@ -64,7 +64,8 @@ function render(i, o) {
     c.shadowColor = "#221a1340";
     c.shadowBlur = 14;
     c.shadowOffsetY = 9;
-    rect(0, 0, w, h, k);
+    if (i === 2 && o.sillTexture) drawSillSurface(c, o);
+    else rect(0, 0, w, h, k);
     c.shadowColor = "transparent";
     shade(0, 0, w, h, true);
     if (i === 3)
