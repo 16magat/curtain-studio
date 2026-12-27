@@ -7,9 +7,28 @@
   <link rel="stylesheet" href="src/style.css" />
   <header>
     <strong><b>Ⅲ</b> Curtain Studio</strong>
-    <div class="row">
-      <button id="undo">↶ Назад</button
-      ><button id="export" class="primary">↓ Скачать PNG</button>
+    <div class="export-controls">
+      <label class="export-field">
+        Формат
+        <select id="export-format">
+          <option value="image/png" selected>PNG</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/webp">WebP</option>
+        </select>
+      </label>
+      <label class="export-field" id="export-quality-field" hidden>
+        <span class="row">Качество <output id="export-quality-value">95%</output></span>
+        <input id="export-quality" type="range" min="10" max="100" step="1" value="95" />
+      </label>
+      <label class="export-field">
+        Имя файла
+        <input id="export-name" type="text" value="curtain-1080" maxlength="100" />
+      </label>
+      <div class="row">
+        <button id="undo">↶ Назад</button>
+        <button id="export" class="primary">↓ Скачать PNG</button>
+      </div>
+      <span id="export-status" role="status"></span>
     </div>
   </header>
   <main>
@@ -85,4 +104,5 @@
   <script src="src/tools.js"></script>
   <script src="src/editor.js"></script>
   <script src="src/guides.js"></script>
+  <script src="src/export.js"></script>
 </html>
