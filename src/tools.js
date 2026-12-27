@@ -54,4 +54,8 @@ function alignTo(target) {
   sync();
 }
 $("rod").onclick = () => alignTo(state[3].y + state[3].h / 2);
-$("sill").onclick = () => alignTo(state[2].y - state[sel].h);
+function sillPosition(o) {
+  return bound(state[2].y - o.h + o.sillOffset, -1080, 1080);
+}
+
+$("sill").onclick = () => alignTo(sillPosition(state[sel]));

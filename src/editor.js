@@ -30,13 +30,15 @@ function sync() {
     ["x", "По горизонтали", -1080, 1080],
     ["y", "По вертикали", -1080, 1080],
     ["handleHeight", "Высота ручек", 40, 70],
+    ["sillOffset", "Отступ от подоконника", -60, 60],
     ["color", "Цвет"],
   ]) {
     if (
       (!sel && ["x", "y", "w", "h"].includes(key)) ||
             (o.img && key === "color") ||
             (key === "brightness" && !o.img) ||
-      (key === "handleHeight" && (sel !== 1 || o.img))
+            (key === "sillOffset" && sel !== 4 && sel !== 5) ||
+            (key === "handleHeight" && (sel !== 1 || o.img))
     )
       continue;
     let el = document.createElement("label");
@@ -77,6 +79,10 @@ function sync() {
         num.value = o[key];
       };
     }
+    if (key === "sillOffset") {
+      inp.step = 1;
+      inp.disabled = !!o.locked;
+    }
     inp.dataset.field = key;
     let started = false;
     inp.oninput = () => {
@@ -93,6 +99,14 @@ function sync() {
               el.value;
           }
         }
+            } else if (key === "sillOffset") {
+        if (o.locked) return;
+        o.sillOffset = +inp.value;
+        o.y = sillPosition(o);
+
+        const yInput = $("fields").querySelector("[data-field=y]");
+        yInput.value = o.y;
+        yInput.parentElement.querySelector("input[type=number]").value = o.y;
       } else o[key] = min === undefined ? inp.value : +inp.value;
       update();
       draw();
