@@ -23,7 +23,14 @@ with sync_playwright() as p:
         const {x,y,w,h}=state[2],data=snapshot();let outside=0,inside=0,maxOutside=0;
         for(let py=0;py<1080;py++)for(let px=0;px<1080;px++){
           const i=(py*1080+px)*4;
-          const delta=Math.max(...[0,1,2,3].map(k=>Math.abs(data[i+k]-window.baseline[i+k])));
+          // Compare alpha and actual composited colors over black and white.
+          // Raw RGB is unstable for near-transparent shadow pixels.
+          const a=data[i+3], b=window.baseline[i+3];
+          let delta=Math.abs(a-b);
+          for(let k=0;k<3;k++){
+            const diff=(data[i+k]*a-window.baseline[i+k]*b)/255;
+            delta=Math.max(delta,Math.abs(diff),Math.abs(diff+b-a));
+          }
           if(px>=x&&px<x+w&&py>=y&&py<y+h){if(delta>4)inside++;}
           else{maxOutside=Math.max(maxOutside,delta);if(delta>4)outside++;}
         }
