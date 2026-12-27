@@ -203,3 +203,50 @@ input[type="number"] {
     grid-template-columns: 1fr;
   }
 }
+
+.preview-canvas {
+  position: relative;
+}
+.preview-controls {
+  flex-wrap: wrap;
+}
+.guides-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.guides-toggle input {
+  width: auto;
+  margin: 0;
+}
+#alignment-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: rgba(36, 149, 222, 0.65);
+}
+#alignment-guides::before,
+#alignment-guides::after {
+  content: "";
+  position: absolute;
+}
+#alignment-guides::before {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1px solid currentColor;
+  transform: translateX(-50%);
+}
+#alignment-guides::after {
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid currentColor;
+  transform: translateY(-50%);
+}
+.guide-margin {
+  position: absolute;
+  inset: 4%;
+  border: 1px dashed currentColor;
+}
