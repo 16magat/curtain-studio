@@ -307,3 +307,26 @@ header {
     justify-content: flex-start;
   }
 }
+
+#custom-presets label {
+  display: block;
+  color: #68756f;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+#custom-preset-name {
+  width: 100%;
+  margin: 0 0 7px;
+  padding: 10px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+}
+#custom-preset-status {
+  overflow-wrap: anywhere;
+}
+#custom-preset-status:empty {
+  display: none;
+}
