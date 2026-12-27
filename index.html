@@ -111,6 +111,10 @@
         <input id="exterior-file" type="file"
           accept="image/png,image/jpeg,image/webp" hidden />
         <button id="exterior-reset" disabled>Вернуть стандартный вид</button>
+        <label for="exterior-blur">
+          <span class="row">Размытие пейзажа <output id="exterior-blur-value">0 px</output></span>
+          <input id="exterior-blur" type="range" min="0" max="20" step="1" value="0" />
+        </label>
         <p id="exterior-status" role="status"></p>
       </div>
       <div id="fields"></div>
