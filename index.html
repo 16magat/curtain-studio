@@ -34,12 +34,23 @@
     <section>
       <article>
         <footer>Товарное фото <span>1080 × 1080 px</span></footer>
-        <canvas
-          width="1080"
-          height="1080"
-          aria-label="Предпросмотр товара"
-        ></canvas>
-        <footer>Перетащите выбранный слой на холсте</footer>
+        <div class="preview-canvas">
+          <canvas
+            width="1080"
+            height="1080"
+            aria-label="Предпросмотр товара"
+          ></canvas>
+          <div id="alignment-guides" aria-hidden="true" hidden>
+            <div class="guide-margin"></div>
+          </div>
+        </div>
+        <footer class="preview-controls">
+          <span>Перетащите выбранный слой на холсте</span>
+          <label class="guides-toggle">
+            <input id="guides-toggle" type="checkbox" />
+            Направляющие
+          </label>
+        </footer>
       </article>
     </section>
     <aside>
@@ -73,4 +84,5 @@
   <script src="src/render.js"></script>
   <script src="src/tools.js"></script>
   <script src="src/editor.js"></script>
+  <script src="src/guides.js"></script>
 </html>
