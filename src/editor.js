@@ -24,6 +24,35 @@ function sync() {
     };
     $("layers").prepend(b);
   });
+  if (sel === 3 && !o.img) {
+    const label = document.createElement("label");
+    label.textContent = "Форма наконечников";
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", label.textContent);
+    select.dataset.field = "finialShape";
+    const names = [
+      "Круглые",
+      "Цилиндрические",
+      "Конические",
+      "Без наконечников",
+    ];
+    rodFinialShapes.forEach((value, i) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = names[i];
+      select.append(option);
+    });
+    select.value = rodFinialShape(o.finialShape);
+    select.onchange = () => {
+      const shape = rodFinialShape(select.value);
+      if (shape === rodFinialShape(o.finialShape)) return;
+      save();
+      o.finialShape = shape;
+      sync();
+    };
+    label.append(select);
+    $("fields").append(label);
+  }
   for (let [key, label, min, max] of [
     ["a", "Непрозрачность", 0, 100],
     ["brightness", "Яркость", 0, 200],

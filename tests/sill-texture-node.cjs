@@ -5,7 +5,8 @@ const source = name => fs.readFileSync(path.join(__dirname, "../src", name), "ut
 const mainCalls = [], bufferCalls = [], elements = new Map(), revoked = [];
 let canvasCount = 0, picked = 0, pending = null;
 function makeContext(calls) {
-  const ctx = { createLinearGradient: () => ({ addColorStop() {} }) };
+  const ctx = { createLinearGradient: () => ({ addColorStop() {} }),
+    createRadialGradient: () => ({ addColorStop() {} }) };
   for (const method of ["scale", "fillRect", "drawImage", "save", "restore", "translate",
     "beginPath", "arc", "fill", "clearRect"])
     ctx[method] = (...args) => calls.push({ method, args, shadow: ctx.shadowColor });

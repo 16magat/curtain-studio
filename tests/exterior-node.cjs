@@ -8,6 +8,7 @@ const source = name => fs.readFileSync(path.join(__dirname, "../src", name), "ut
 const calls = [];
 const ctx = {
   createLinearGradient: () => ({ addColorStop() {} }),
+  createRadialGradient: () => ({ addColorStop() {} }),
 };
 for (const method of ["save", "restore", "beginPath", "rect", "clip", "drawImage",
   "fillRect", "arc", "fill", "translate", "scale", "moveTo", "lineTo",

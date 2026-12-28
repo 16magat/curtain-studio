@@ -71,6 +71,7 @@ app.evaluate(`
   state[5].img = {src: "data:image/png;base64,very-private"};
   state[2].sillTexture = {src: "data:image/png;base64,private-material"};
   Object.assign(state[1], {x: 203, color: "#383e42", handleHeight: 65, exteriorBlur: 12, paneCount: 1});
+  state[3].finialShape = "cone";
   Object.assign(state[4], {hidden: true, sillOffset: -22});
   Object.assign(state[5], {x: 214, y: 38, w: 600, h: 800, a: 72,
     brightness: 140, flipHorizontal: true, locked: true, ratio: .75, sillOffset: 27});
@@ -83,6 +84,7 @@ assert.equal(stored()[0].layers[5].brightness, 140);
 assert.equal(stored()[0].layers[1].handleHeight, 65);
 assert.equal(stored()[0].layers[1].exteriorBlur, 12);
 assert.equal(stored()[0].layers[1].paneCount, 1);
+assert.equal(stored()[0].layers[3].finialShape, "cone");
 assert.equal(app.evaluate("historyList.length"), 0);
 
 app.evaluate(`
@@ -92,6 +94,7 @@ app.evaluate(`
   state[5].img = currentPhoto;
   state[1].exteriorBlur = 20;
   state[1].paneCount = 2;
+  state[3].finialShape = "cylinder";
   Object.assign(state[5], {x: 350, brightness: 100, locked: false, flipHorizontal: false});
 `);
 app.save("B");
@@ -108,12 +111,14 @@ assert.equal(app.evaluate("state[5].locked && state[5].flipHorizontal"), true);
 assert.equal(app.evaluate("state[5].w"), 600);
 assert.equal(app.evaluate("state[1].exteriorBlur"), 12);
 assert.equal(app.evaluate("state[1].paneCount"), 1);
+assert.equal(app.evaluate("state[3].finialShape"), "cone");
 assert.equal(app.evaluate("historyList.length"), 1);
 app.evaluate("state = historyList.pop()");
 assert.equal(app.evaluate("state[5].img === currentPhoto && state[5].x === 350"), true);
 assert.equal(app.evaluate("state[2].sillTexture === currentMaterial"), true);
 assert.equal(app.evaluate("state[1].exteriorBlur"), 20);
 assert.equal(app.evaluate("state[1].paneCount"), 2);
+assert.equal(app.evaluate("state[3].finialShape"), "cylinder");
 
 app.select("A");
 app.get("name").value = "B";
@@ -127,12 +132,14 @@ assert.deepEqual(stored().map(p => p.name), ["Renamed", "B"]);
 const oldPresets = JSON.parse(storage.get(key));
 delete oldPresets.presets.find(p => p.name === "Renamed").layers[1].exteriorBlur;
 delete oldPresets.presets.find(p => p.name === "Renamed").layers[1].paneCount;
+delete oldPresets.presets.find(p => p.name === "Renamed").layers[3].finialShape;
 storage.set(key, JSON.stringify(oldPresets));
 app = runApp(); // Reload without a photo, using the same storage.
 app.select("Renamed");
 app.click("apply");
 assert.equal(app.evaluate("state[5].x === 214 && !state[5].img"), true);
 assert.equal(app.evaluate("state[1].exteriorBlur"), 0);
+assert.equal(app.evaluate("state[3].finialShape"), "round");
 assert.equal(app.evaluate("state[1].paneCount"), 2);
 app.evaluate("state = historyList.pop()");
 app.select("Renamed");

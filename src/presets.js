@@ -37,6 +37,7 @@
       layer.exteriorBlur = o.exteriorBlur ?? 0;
       layer.paneCount = o.paneCount === 1 ? 1 : 2;
     }
+    if (i === 3) layer.finialShape = rodFinialShape(o.finialShape);
     if (i === 4 || i === 5) layer.sillOffset = o.sillOffset ?? 0;
     return layer;
   }
@@ -56,6 +57,7 @@
         (o.exteriorBlur === undefined ||
           (Number.isInteger(o.exteriorBlur) && within(o.exteriorBlur, 0, 20))) &&
         (o.paneCount === undefined || [1, 2].includes(o.paneCount)))) &&
+      (i !== 3 || o.finialShape === undefined || rodFinialShapes.includes(o.finialShape)) &&
       ((i !== 4 && i !== 5) || within(o.sillOffset, -60, 60));
   }
 
