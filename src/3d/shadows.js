@@ -62,9 +62,9 @@
       const position=gl.getAttribLocation(p,"aPosition"),u={};
       for(const name of ["LightView","LightProjection","LightFar","Opacity"])
         u[name]=gl.getUniformLocation(p,"u"+name);
-      function update(light){
+      function update(light,active=records,visibilityKey=""){
         // Camera, intensity, temperature, size and softness never invalidate geometry/depth.
-        const key=light.eye.join(",")+":"+light.target.join(",")+":"+light.fov+":"+light.near+":"+light.far;
+        const key=light.eye.join(",")+":"+light.target.join(",")+":"+light.fov+":"+light.near+":"+light.far+":"+visibilityKey;
         if(cache?.key===key)return cache;
         const view=viewMatrix(light.eye,light.target);
         const projection=projectionMatrix(light.fov,1,light.near,light.far);
@@ -83,7 +83,7 @@
         for(let i=0;i<2;i++){
           gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,textures[i],0);
           gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-          for(const r of records){
+          for(const r of active){
             // Glass receives shadows but transmits the key light.
             if(r.name.startsWith("glass-")||(r.mat.alpha>=1)!==(i===0))continue;
             gl.bindBuffer(gl.ARRAY_BUFFER,r.buffer);

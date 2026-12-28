@@ -20,9 +20,10 @@
 Нажмите «3D-студия», затем «Прямо» или «Справа 30°». Рама, стекло, ручки,
 подоконник, цилиндрический карниз и полупрозрачная вуаль — отдельные объёмные
 меши. Масштаб исходных слоёв: 5 px = 1 см; это условные, а не измеренные
-физические размеры. Белый фон, регулируемое освещение и перспективная
+физические размеры. Белый фон, фиксированное мягкое освещение и перспективная
 камера работают офлайн через локальный WebGL без библиотек. Фотографии и
-текстуры заменены однотонными материалами. Экспорт 3D пока не реализован.
+текстуры заменены демонстрационными материалами; точная геометрия плотной
+шторы, управление светом и экспорт 3D пока не реализованы.
 При возвращении в 2D исходные слои, изображения, история и проект остаются
 без изменений, а ресурсы WebGL освобождаются. Если WebGL недоступен, вернитесь
 в 2D и проверьте настройки аппаратного ускорения браузера.
@@ -121,6 +122,30 @@ The preview background remains pure white.
 Tests: `node tests/studio-lighting-node.cjs` and
 `python tests/studio_lighting.py`. Set `LIGHTING_DEMO_DIR` to capture
 five real preview screenshots.
+
+### Room background (#19)
+
+In 3D mode select White background (default catalog mode) or Room interior.
+The room includes an actual recessed opening, plastered back and side walls,
+a floor and skirting. Choose one of five wall palettes or a custom HEX color,
+four procedural floors (light oak, natural oak, walnut or gray), and a
+skirting color. Room settings survive mode changes within the studio session;
+camera, optics, light, product geometry and the 2D editor are preserved.
+
+Room meshes are uploaded once, independently of the product camera fit.
+Switching to the catalog removes all room draw calls and shadow casters;
+switching back restores the same room and materials. The room extends camera
+and light depth clipping when necessary, without changing the product field
+of view or the light controls. The shadow map's angular coverage remains
+product-sized, so shadows are concentrated around the product instead of
+the entire room. This is an open-front, ceiling-free studio set with
+inward-facing floor and side walls; extreme camera poses can view through
+these cutaway surfaces. The materials are lightweight procedural
+approximations, and no furniture or 3D-export controls are included.
+
+Tests: `node tests/room-background-node.cjs` and
+`python tests/room_background.py`. Set `ROOM_DEMO_DIR` to capture
+five real 1080 × 1080 canvas previews.
 
 ## Ткань и складки в 3D
 
