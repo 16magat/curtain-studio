@@ -37,6 +37,14 @@
       const initial=G.camera(model,angle===30?30:0);
       eye=initial.eye.slice();target=initial.target.slice();focal=50;constrain();
     }
+    // Atomic pose update for named views. Keep the existing safety limits
+    // and leave all manual camera controls available afterwards.
+    function applyPose(preset){
+      const point=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
+      if(!preset||!point(preset.eye)||!point(preset.target)||!Number.isFinite(preset.focal))return false;
+      eye=preset.eye.slice();target=preset.target.slice();focal=preset.focal;
+      constrain();return true;
+    }
     function params(){
       const dx=target[0]-eye[0], dz=eye[2]-target[2];
       return {
@@ -85,7 +93,7 @@
         minZ:min[2]-40,maxZ:max[2]+distanceMax};
     }
     reset();
-    return {reset,params,ranges,set,drag,pose,planBounds};
+    return {reset,applyPose,params,ranges,set,drag,pose,planBounds};
   }
 
   globalThis.Curtain3DCamera={create,fovFor,SENSOR_MM,MIN_CLEARANCE};

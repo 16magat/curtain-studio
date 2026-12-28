@@ -175,10 +175,13 @@
         <div class="studio-view">
           <div id="studio-preview" aria-label="Квадратный 3D-предпросмотр"></div>
           <footer class="studio-controls">
-        <div class="row" role="group" aria-label="Положение камеры">
-          <button type="button" id="studio-front" aria-pressed="true" disabled>Фронтально</button>
-          <button type="button" id="studio-side" aria-pressed="false" disabled>Справа 30°</button>
-        </div>
+            <div class="row camera-presets" role="group" aria-label="Готовые ракурсы">
+              <button type="button" id="studio-front" data-camera-preset="front" aria-pressed="true" disabled>Прямо</button>
+              <button type="button" id="studio-left15" data-camera-preset="left15" aria-pressed="false" disabled>Слева 15°</button>
+              <button type="button" id="studio-right15" data-camera-preset="right15" aria-pressed="false" disabled>Справа 15°</button>
+              <button type="button" id="studio-detail" data-camera-preset="detail" aria-pressed="false" disabled>Деталь ткани</button>
+              <button type="button" id="studio-side" data-camera-preset="right30" aria-pressed="false" disabled>Справа 30°</button>
+            </div>
           </footer>
         </div>
       </div>
