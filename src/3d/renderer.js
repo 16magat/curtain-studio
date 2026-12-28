@@ -67,8 +67,13 @@
         vec2 tap=uv+(vec2(float(x),float(y))-1.5)*radius/(1.5*uShadowResolution);
         vec4 opaque=texture2D(uOpaqueShadow,tap);
         vec4 trans=texture2D(uTranslucentShadow,tap);
-        float a=step(depthOf(opaque)+bias,depth)*opaque.b;
-        float b=step(depthOf(trans)+bias,depth)*trans.b;
+        // Soften the depth comparison on curved cloth. A binary cutoff
+        // produces visible bands across a fold under magnification.
+        vec2 delta=depth-vec2(depthOf(opaque),depthOf(trans))-bias;
+        vec2 blocked=step(vec2(0.0),delta);
+        if(uFabric>0.0)blocked=smoothstep(vec2(0.0),vec2(4.0),delta*uLightFar);
+        float a=blocked.x*opaque.b;
+        float b=blocked.y*trans.b;
         light+=(1.0-a)*(1.0-b);
       }
       return light/16.0;
@@ -82,7 +87,7 @@
       vec3 view=normalize(uEye-vPosition);
       float ndl=dot(n,key);
       // A two-sided approximation of light transmitted by the white voile.
-      float diffuse=mix(max(ndl,0.0),0.15+0.85*abs(ndl),uFabric);
+      float diffuse=mix(max(ndl,0.0),0.15+0.85*abs(ndl),max(0.0,2.0*uFabric-1.0));
       float distanceRatio=uReferenceDistance/max(1.0,length(lightVector));
       float att=clamp(distanceRatio*distanceRatio,0.22,1.6);
       float direct=uIntensity*att*visibility(n,key);
@@ -149,14 +154,26 @@
     }
     try{
       p=program(gl);
-      for(const m of model.meshes){
+      function upload(m){
         const buffer=gl.createBuffer();
         if(!buffer)throw Error("Недостаточно ресурсов WebGL.");
         const {min,max}=G.bounds([m]);
-        records.push({name:m.name,buffer,count:m.vertices.length/6,mat:m.material,
+        records.push({vertices:m.vertices,name:m.name,buffer,count:m.vertices.length/6,mat:m.material,
           center:min.map((v,i)=>(v+max[i])/2)});
         gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-        gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.vertices),gl.STATIC_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER,m.vertices instanceof Float32Array?m.vertices:new Float32Array(m.vertices),gl.STATIC_DRAW);
+      }
+      model.meshes.forEach(upload);
+      function syncFabric(){
+        // Match by vertex identity. Color and opacity edits reuse the GPU buffer.
+        const current=new Map(model.meshes.map(m=>[m.vertices,m]));
+        for(let i=records.length-1;i>=0;i--){
+          const r=records[i],mesh=current.get(r.vertices);
+          if(mesh){ r.mat=mesh.material;current.delete(r.vertices); }
+          else { gl.deleteBuffer(r.buffer);records.splice(i,1); }
+        }
+        current.forEach(upload);
+        shadows.invalidate();
       }
       shadows=globalThis.Curtain3DShadows.create(gl,records,program,viewMatrix,projectionMatrix);
       const defaultLight=globalThis.Curtain3DLighting.create(model);
@@ -174,7 +191,7 @@
       function render(view,light=defaultLight.pose()) {
         if(disposed||gl.isContextLost())throw Error("Контекст WebGL потерян. Откройте студию заново.");
         const camera=typeof view==="number"?G.camera(model,view):view;
-        // Shadow maps are redrawn only if the physical light position changes.
+        // Shadow maps are redrawn when the light moves or fabric changes.
         const shadow=shadows.update(light);shadows.bind();
         gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
         gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -198,8 +215,8 @@
           gl.vertexAttribPointer(normal,3,gl.FLOAT,false,24,12);
           gl.uniform3fv(u.Color,r.mat.color);
           gl.uniform1f(u.Alpha,r.mat.alpha);gl.uniform1f(u.Shine,r.mat.shine);
-          gl.uniform1f(u.Fabric,r.name==="veil"?1:0);
-          if(r.name==="veil")gl.disable(gl.CULL_FACE);else gl.enable(gl.CULL_FACE);
+          gl.uniform1f(u.Fabric,r.name==="veil"?1:r.name.startsWith("drape-") ? 0.5 : 0);
+          if(r.name==="veil"||r.name.startsWith("drape-"))gl.disable(gl.CULL_FACE);else gl.enable(gl.CULL_FACE);
           gl.drawArrays(gl.TRIANGLES,0,r.count);
         }
         // Depth-writing opaque meshes first, then transparent meshes back to front.
@@ -213,7 +230,7 @@
         gl.disableVertexAttribArray(position);gl.disableVertexAttribArray(normal);
         gl.bindBuffer(gl.ARRAY_BUFFER,null);
       }
-      return {render,dispose};
+      return {render,syncFabric,dispose};
     }catch(err){
       dispose();throw err;
     }

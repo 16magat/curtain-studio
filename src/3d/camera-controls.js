@@ -7,7 +7,7 @@
     ["yaw","Поворот, °"],["pitch","Наклон, °"],["focal","Фокус, мм"]
   ];
   function create(model,onRender,lighting){
-    const camera=C.create(model),presets=globalThis.Curtain3DCameraPresets.create(model);
+    let camera=C.create(model),presets=globalThis.Curtain3DCameraPresets.create(model);
     const panel=$("studio-camera-panel"),form=$("studio-camera-fields"),
       container=$("studio-plan"),reset=$("studio-camera-reset");
     const plan=document.createElement("canvas");
@@ -15,16 +15,21 @@
     plan.setAttribute("aria-label","План сверху. Перетаскивайте камеру, цель и свет; также доступны числовые поля.");
     container.replaceChildren(plan);
     const ctx=plan.getContext("2d"),inputs={};
-    const bounds=camera.planBounds(),padding=25;
-    if(lighting){
-      const lb=lighting.planBounds();
-      for(const k of ["minX","minZ"])bounds[k]=Math.min(bounds[k],lb[k]);
-      for(const k of ["maxX","maxZ"])bounds[k]=Math.max(bounds[k],lb[k]);
+    let scale,offsetX,offsetY,bounds;
+    function fitPlan(){
+      const padding=25;
+      bounds=camera.planBounds();
+      if(lighting){
+        const lb=lighting.planBounds();
+        for(const k of ["minX","minZ"])bounds[k]=Math.min(bounds[k],lb[k]);
+        for(const k of ["maxX","maxZ"])bounds[k]=Math.max(bounds[k],lb[k]);
+      }
+      scale=Math.min((plan.width-2*padding)/(bounds.maxX-bounds.minX),
+        (plan.height-2*padding)/(bounds.maxZ-bounds.minZ));
+      offsetX=(plan.width-(bounds.maxX-bounds.minX)*scale)/2;
+      offsetY=(plan.height-(bounds.maxZ-bounds.minZ)*scale)/2;
     }
-    const scale=Math.min((plan.width-2*padding)/(bounds.maxX-bounds.minX),
-      (plan.height-2*padding)/(bounds.maxZ-bounds.minZ));
-    const offsetX=(plan.width-(bounds.maxX-bounds.minX)*scale)/2;
-    const offsetY=(plan.height-(bounds.maxZ-bounds.minZ)*scale)/2;
+    fitPlan();
     const project=(x,z)=>[offsetX+(x-bounds.minX)*scale,offsetY+(z-bounds.minZ)*scale];
     const unproject=(x,y)=>[(x-offsetX)/scale+bounds.minX,(y-offsetY)/scale+bounds.minZ];
     let frame=0,enabled=true,drag=null,activePreset=null;
@@ -95,7 +100,7 @@
       ctx.fillStyle="#398e7819";ctx.fill();
       line(p,ray(-1),"#398e7860");line(p,ray(1),"#398e7860");
       footprint(model.meshes.filter(m=>m.name.startsWith("frame-")||m.name.startsWith("glass-")),"#98704e");
-      footprint(model.meshes.filter(m=>m.name==="veil"),"#b7c7cf");
+      footprint(model.meshes.filter(m=>m.name==="veil"||m.name.startsWith("drape-")),"#b7c7cf");
       lighting?.drawPlan(ctx,project,plan);
       ctx.setLineDash([6,5]);line(p,t,"#215748",1.5);ctx.setLineDash([]);
       // Direction arrow/camera icon, then independent target marker.
@@ -167,7 +172,15 @@
     function dispose(){
       disable();reset.onclick=null;form.replaceChildren();container.replaceChildren();
     }
-    return {preset,hasPreset:presets.has,refresh:()=>schedule(activePreset),disable,dispose};
+    function fabricChanged(){
+      const old=camera.pose();
+      presets=globalThis.Curtain3DCameraPresets.create(model);
+      camera=C.create(model);
+      camera.applyPose(old);fitPlan();
+      if(activePreset==="detail"&&presets.has("detail"))preset("detail");
+      else { sync();schedule(null); }
+    }
+    return {preset,fabricChanged,hasPreset:id=>presets.has(id),refresh:()=>schedule(activePreset),disable,dispose};
   }
   globalThis.Curtain3DCameraControls={create};
 })();

@@ -11,7 +11,8 @@
       const {eye,target}=G.camera(model,angle);
       poses.set(id,{eye,target,focal:50});
     }
-    const cloth=model.meshes.filter(mesh=>mesh.name==="veil");
+    const sides=model.meshes.filter(m=>m.name.startsWith("drape-"));
+    const cloth=sides.length?[sides[0]]:model.meshes.filter(mesh=>mesh.name==="veil");
     if(cloth.length){
       const fabric=G.bounds(cloth),scene=G.bounds(model.meshes);
       const width=fabric.max[0]-fabric.min[0],height=fabric.max[1]-fabric.min[1];

@@ -4,7 +4,7 @@
   const toggle=$("studio-toggle"), editor=$("editor-2d"), exportControls=$("editor-export");
   const studio=$("studio-3d"),preview=$("studio-preview"),status=$("studio-status");
   const notice=$("studio-notice"),buttons=[...studio.querySelectorAll("[data-camera-preset]")];
-  let active=false, generation=0, loading=null, renderer=null, canvas=null, lossHandler=null, controls=null, lighting=null;
+  let active=false, generation=0, loading=null, renderer=null, canvas=null, lossHandler=null, controls=null, fabrics=null, lighting=null;
   function script(path){
     return new Promise((resolve,reject)=>{
       const tag=document.createElement("script");
@@ -21,6 +21,8 @@
       if(!globalThis.Curtain3DRenderer)await script("src/3d/renderer.js");
       if(!globalThis.Curtain3DCamera)await script("src/3d/camera.js");
       if(!globalThis.Curtain3DCameraPresets)await script("src/3d/camera-presets.js");
+      if(!globalThis.Curtain3DFabric)await script("src/3d/fabric.js");
+      if(!globalThis.Curtain3DFabricControls)await script("src/3d/fabric-controls.js");
       if(!globalThis.Curtain3DLightingControls)await script("src/3d/lighting-controls.js");
       if(!globalThis.Curtain3DCameraControls)await script("src/3d/camera-controls.js");
     })().catch(err=>{loading=null;throw err;});
@@ -43,13 +45,14 @@
     } catch(err) {
       enablePresets(false);
       controls?.disable();
-      lighting?.disable();
+      lighting?.disable();fabrics?.disable();
       status.textContent=err.message;
     }
   }
   function close() {
     active=false;++generation;
     if(canvas&&lossHandler)canvas.removeEventListener("webglcontextlost",lossHandler);
+    fabrics?.dispose();fabrics=null;
     if(controls)controls.dispose();
     lighting?.dispose();lighting=null;
     controls=null;
@@ -80,6 +83,7 @@
       if(!active||ticket!==generation)return;
       const snapshot=globalThis.Curtain3DGeometry.snapshot(copy);
       const model=globalThis.Curtain3DGeometry.build(snapshot);
+      const cloth=globalThis.Curtain3DFabric.create(model,snapshot);
       notice.textContent="Пробная геометрия: белый фон и однотонная вуаль вместо реальной ткани. "+
         "Размеры и положения перенесены в относительном масштабе (5 px = 1 см)."+
         (snapshot.some(o=>o.photo||o.exterior||o.texture)?
@@ -92,13 +96,18 @@
         e.preventDefault();
         enablePresets(false);
         controls?.disable();
-        lighting?.disable();
+        lighting?.disable();fabrics?.disable();
         status.textContent="Контекст WebGL потерян. Вернитесь в 2D и откройте студию снова.";
       };
       canvas.addEventListener("webglcontextlost",lossHandler);
       renderer=globalThis.Curtain3DRenderer.create(canvas,model);
       lighting=globalThis.Curtain3DLightingControls.create(model,()=>controls?.refresh());
       controls=globalThis.Curtain3DCameraControls.create(model,renderCamera,lighting);
+      fabrics=globalThis.Curtain3DFabricControls.create(cloth,()=>{
+        renderer.syncFabric();
+        controls.fabricChanged();
+        enablePresets(true);
+      });
       status.textContent="";
       enablePresets(true);
       controls.preset("front");
@@ -106,7 +115,7 @@
       if(ticket!==generation)return;
       status.textContent=err.message;
       enablePresets(false);
-      lighting?.disable();controls?.disable();
+      lighting?.disable();fabrics?.disable();controls?.disable();
     }
   }
   toggle.addEventListener("click",()=>active?close():open());
