@@ -155,6 +155,41 @@
       </footer>
       <div class="studio-workspace">
         <div class="studio-planning">
+          <fieldset id="studio-room-panel" class="camera-panel" disabled>
+            <legend>Фон студии</legend>
+            <label for="studio-room-mode">Режим</label>
+            <select id="studio-room-mode">
+              <option value="catalog">Белый фон</option>
+              <option value="room">Интерьер комнаты</option>
+            </select>
+            <fieldset id="studio-room-materials" hidden disabled>
+              <label for="studio-wall-preset">Цвет стен</label>
+              <select id="studio-wall-preset">
+                <option value="white">Белый</option>
+                <option value="beige">Светло-бежевый</option>
+                <option value="sand">Песочный</option>
+                <option value="gray">Светло-серый</option>
+                <option value="cream">Тёплый кремовый</option>
+                <option value="custom">Свой цвет</option>
+              </select>
+              <div class="room-color-row">
+                <input id="studio-wall-color" type="color" value="#e8dfd1" aria-label="Цвет стен" />
+                <input id="studio-wall-hex" type="text" maxlength="7" value="#e8dfd1" aria-label="HEX цвета стен" />
+              </div>
+              <label for="studio-floor-preset">Материал пола</label>
+              <select id="studio-floor-preset">
+                <option value="lightOak">Светлый дуб</option>
+                <option value="naturalOak">Натуральный дуб</option>
+                <option value="walnut">Тёмный орех</option>
+                <option value="gray">Светло-серый пол</option>
+              </select>
+              <label for="studio-skirting-color">Цвет плинтуса</label>
+              <div class="room-color-row">
+                <input id="studio-skirting-color" type="color" value="#f7f5f0" />
+                <input id="studio-skirting-hex" type="text" maxlength="7" value="#f7f5f0" aria-label="HEX цвета плинтуса" />
+              </div>
+            </fieldset>
+          </fieldset>
           <div class="camera-panel">
             <h2>План сверху</h2>
             <div id="studio-plan" aria-label="Интерактивный план камеры и освещения"></div>

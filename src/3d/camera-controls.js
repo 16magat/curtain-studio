@@ -6,7 +6,7 @@
     ["x","Смещение, см"],["distance","Дистанция, см"],["height","Высота, см"],
     ["yaw","Поворот, °"],["pitch","Наклон, °"],["focal","Фокус, мм"]
   ];
-  function create(model,onRender,lighting){
+  function create(model,onRender,lighting,room){
     const camera=C.create(model),presets=globalThis.Curtain3DCameraPresets.create(model);
     const panel=$("studio-camera-panel"),form=$("studio-camera-fields"),
       container=$("studio-plan"),reset=$("studio-camera-reset");
@@ -82,6 +82,7 @@
         line(project(x,bounds.minZ),project(x,bounds.maxZ),"#e4e9e3");
       for(let z=Math.ceil(bounds.minZ/grid)*grid;z<=bounds.maxZ;z+=grid)
         line(project(bounds.minX,z),project(bounds.maxX,z),"#e4e9e3");
+      room?.drawPlan(ctx,project);
       // Horizontal sensor-edge rays projected onto the top-down XZ plane;
       // elevation therefore changes the projected cone, as in real optics.
       const forward=G.unit(G.sub(target,eye)),right=G.unit(G.cross(forward,[0,1,0]));
