@@ -30,6 +30,8 @@ let state = structuredClone(base),
   sel = 5,
   historyList = [],
   drag = null;
+// Keep original local image bytes available while the image (including Undo) lives.
+const projectImageFiles = new WeakMap();
 function save() {
   historyList.push(state.map((o) => ({ ...o })));
   if (historyList.length > 18) historyList.shift();

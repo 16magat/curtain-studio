@@ -167,6 +167,7 @@ $("file").onchange = async (e) => {
   if (!f) return;
   e.target.value = "";
   let i = sel,
+    target = state[i],
     url = URL.createObjectURL(f),
     img = new Image();
   try {
@@ -177,8 +178,10 @@ $("file").onchange = async (e) => {
       throw Error();
     img.src = url;
     await img.decode();
+    if (state[i] !== target || target.locked) return;
+    projectImageFiles.set(img, f);
     save();
-    let o = state[i];
+    let o = target;
     o.img = img;
     o.brightness = 100;
     o.flipHorizontal = false;
