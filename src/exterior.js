@@ -3,14 +3,18 @@ function exteriorBlurValue(value) {
   return Number.isFinite(value) ? Math.max(0, Math.min(20, Math.round(value))) : 0;
 }
 
-function glassPath(ctx, w, h, frame) {
-  const paneWidth = w / 2 - 2 * frame;
+function glassPath(ctx, w, h, frame, panes = 2) {
   const glassHeight = h - 2 * frame;
-  ctx.rect(frame, frame, paneWidth, glassHeight);
-  ctx.rect(w / 2 + frame, frame, paneWidth, glassHeight);
+  if (panes === 1) {
+    ctx.rect(frame, frame, w - 2 * frame, glassHeight);
+  } else {
+    const paneWidth = w / 2 - 2 * frame;
+    ctx.rect(frame, frame, paneWidth, glassHeight);
+    ctx.rect(w / 2 + frame, frame, paneWidth, glassHeight);
+  }
 }
 
-// One centered cover crop across both panes.
+// One centered cover crop across the entire window, regardless of pane count.
 function paintExteriorPhoto(ctx, img, w, h, frame) {
   const glassWidth = w - 2 * frame;
   const glassHeight = h - 2 * frame;
@@ -66,10 +70,10 @@ function paddedExterior(img, w, h, frame) {
   return canvas;
 }
 
-function drawWindowExterior(ctx, img, w, h, frame, blur = 0) {
+function drawWindowExterior(ctx, img, w, h, frame, blur = 0, panes = 2) {
   ctx.save();
   ctx.beginPath();
-  glassPath(ctx, w, h, frame);
+  glassPath(ctx, w, h, frame, panes);
   ctx.clip();
   if (blur > 0) {
     const padded = paddedExterior(img, w, h, frame);
@@ -84,17 +88,17 @@ function drawWindowExterior(ctx, img, w, h, frame, blur = 0) {
   ctx.restore();
 }
 
-function drawDemoExterior(ctx, w, h, frame, blur) {
+function drawDemoExterior(ctx, w, h, frame, blur, panes = 2) {
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, w, h);
   // With additional blur keep the original rendering behind the frame, even
   // when the entire window layer is semi-transparent.
-  if (blur > 0) glassPath(ctx, w, h, frame);
+  if (blur > 0) glassPath(ctx, w, h, frame, panes);
   ctx.clip("evenodd");
   paintDemoExterior(ctx, w, h);
   ctx.restore();
-  if (blur > 0) drawWindowExterior(ctx, null, w, h, frame, blur);
+  if (blur > 0) drawWindowExterior(ctx, null, w, h, frame, blur, panes);
 }
 
 let exteriorBlurGesture = null;
