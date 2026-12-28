@@ -23,12 +23,24 @@
 физические размеры. Белый фон, фиксированное мягкое освещение и перспективная
 камера работают офлайн через локальный WebGL без библиотек. Фотографии и
 текстуры заменены демонстрационными материалами; точная геометрия плотной
-шторы, управление светом, свободная камера и экспорт 3D пока не реализованы.
+шторы, управление светом и экспорт 3D пока не реализованы.
 При возвращении в 2D исходные слои, изображения, история и проект остаются
 без изменений, а ресурсы WebGL освобождаются. Если WebGL недоступен, вернитесь
 в 2D и проверьте настройки аппаратного ускорения браузера.
 
 Демонстрационные кадры: [фронтальный вид](docs/3d-demo/front.png) · [вид справа 30°](docs/3d-demo/side-30.png).
+
+### Camera controls (#16)
+
+The top-down plan supports independent mouse/touch dragging of the camera and
+its look-at target. Distance is measured from the nearest surface of the scene;
+height from the bottom of the scene; lateral offset from its centre. Positive
+yaw/pitch aims right/up. The target stays within the scene bounds, and the eye
+stays at least 18 cm in front of the nearest object.
+
+The virtual square sensor measures 36 x 36 mm. Focal length is 24-120 mm;
+field of view = 2 * atan(36 / (2 * focal length)). Reset returns the frontal
+view at 50 mm. The camera and plan are session-only, leaving 2D history intact.
 
 ## Разработка
 
@@ -56,3 +68,6 @@
     python tests/studio_3d.py
 
 Можно задать путь к установленному Chromium через переменную окружения CHROMIUM. Для изменений приложите пример воспроизведения, проверку результата и краткое описание вклада. Используйте только разрешённые для публикации образцы без данных клиентов.
+
+Free camera tests: `node tests/free-camera-node.cjs` and `python tests/free_camera.py`.
+Set `CAMERA_DEMO_DIR` to capture five real browser demo images.

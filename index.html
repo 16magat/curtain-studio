@@ -153,13 +153,35 @@
         <strong>3D-студия</strong>
         <span>Экспериментальный режим</span>
       </footer>
-      <div id="studio-preview" aria-label="Квадратный 3D-предпросмотр"></div>
-      <footer class="studio-controls">
+      <div class="studio-workspace">
+        <div class="studio-planning">
+          <div class="camera-panel">
+            <h2>План сверху</h2>
+            <div id="studio-plan" aria-label="Интерактивный план камеры"></div>
+            <div class="plan-legend">
+              <span><i class="plan-key window-key"></i>Окно</span>
+              <span><i class="plan-key veil-key"></i>Вуаль</span>
+              <span><i class="plan-key camera-key"></i>Камера</span>
+              <span><i class="plan-key target-key"></i>Цель</span>
+            </div>
+            <p class="camera-hint">Перетащите камеру или оранжевую точку наведения.</p>
+          </div>
+          <fieldset id="studio-camera-panel" class="camera-panel" disabled>
+            <legend>Настройки камеры</legend>
+            <div id="studio-camera-fields"></div>
+            <button type="button" id="studio-camera-reset">Сбросить камеру</button>
+          </fieldset>
+        </div>
+        <div class="studio-view">
+          <div id="studio-preview" aria-label="Квадратный 3D-предпросмотр"></div>
+          <footer class="studio-controls">
         <div class="row" role="group" aria-label="Положение камеры">
           <button type="button" id="studio-front" aria-pressed="true" disabled>Фронтально</button>
           <button type="button" id="studio-side" aria-pressed="false" disabled>Справа 30°</button>
         </div>
-      </footer>
+          </footer>
+        </div>
+      </div>
       <p id="studio-status" role="status"></p>
       <p id="studio-notice"></p>
     </article>

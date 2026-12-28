@@ -367,3 +367,119 @@ header {
 #studio-status:empty, #studio-notice:empty {
   display: none;
 }
+
+/* Camera plan and square viewfinder are independent of the 2D editor. */
+#studio-3d article {
+  width: min(100%, 1220px);
+}
+.studio-workspace {
+  display: grid;
+  grid-template-columns: minmax(310px, 430px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.studio-planning {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.studio-view {
+  min-width: 0;
+}
+.studio-view #studio-preview {
+  width: min(100%, 76vh);
+  margin: 0 auto;
+}
+.studio-view .studio-controls {
+  justify-content: center;
+}
+.camera-panel {
+  background: white;
+  border: 1px solid #dfe3dd;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 0;
+  min-width: 0;
+}
+.camera-panel h2, .camera-panel legend {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #253b34;
+}
+.camera-panel legend {
+  margin: 0;
+  padding: 0 5px;
+}
+#studio-plan {
+  background: #f7f8f6;
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 620 / 400;
+}
+#studio-plan canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-shadow: none;
+  touch-action: none;
+  cursor: grab;
+}
+#studio-plan canvas:active {
+  cursor: grabbing;
+}
+.plan-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 13px;
+  font-size: 11px;
+  margin-top: 8px;
+}
+.plan-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.plan-key {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.window-key { background: #98704e; }
+.veil-key { background: #b7c7cf; }
+.camera-key { background: #215748; }
+.target-key { background: #d38540; border-radius: 50%; }
+.camera-hint { margin: 5px 0 0; }
+#studio-camera-fields {
+  display: grid;
+  gap: 5px;
+}
+.camera-field {
+  display: grid;
+  grid-template-columns: minmax(85px, 1fr) minmax(65px, 1fr) 76px;
+  gap: 6px;
+  align-items: center;
+}
+.camera-field label {
+  font-size: 12px;
+}
+.camera-field input {
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+}
+.camera-field input[type="number"] {
+  width: 100%;
+}
+#studio-camera-reset {
+  margin-top: 10px;
+  width: 100%;
+}
+@media (max-width: 840px) {
+  .studio-workspace { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .studio-view { grid-row: 1; }
+  .studio-view #studio-preview { width: min(100%, 60vh); }
+  #studio-3d { padding: 12px; }
+}
