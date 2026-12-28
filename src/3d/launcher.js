@@ -3,7 +3,7 @@
   "use strict";
   const toggle=$("studio-toggle"), editor=$("editor-2d"), exportControls=$("editor-export");
   const studio=$("studio-3d"),preview=$("studio-preview"),status=$("studio-status");
-  const notice=$("studio-notice"),front=$("studio-front"),side=$("studio-side");
+  const notice=$("studio-notice"),buttons=[...studio.querySelectorAll("[data-camera-preset]")];
   let active=false, generation=0, loading=null, renderer=null, canvas=null, lossHandler=null, controls=null;
   function script(path){
     return new Promise((resolve,reject)=>{
@@ -18,18 +18,27 @@
       if(!globalThis.Curtain3DGeometry)await script("src/3d/geometry.js");
       if(!globalThis.Curtain3DRenderer)await script("src/3d/renderer.js");
       if(!globalThis.Curtain3DCamera)await script("src/3d/camera.js");
+      if(!globalThis.Curtain3DCameraPresets)await script("src/3d/camera-presets.js");
       if(!globalThis.Curtain3DCameraControls)await script("src/3d/camera-controls.js");
     })().catch(err=>{loading=null;throw err;});
     return loading;
   }
-  function renderCamera(pose,degrees) {
+  function enablePresets(enabled){
+    for(const button of buttons){
+      const available=enabled&&controls?.hasPreset(button.dataset.cameraPreset);
+      button.disabled=!available;
+      if(button.dataset.cameraPreset==="detail")
+        button.title=enabled&&!available?"Включите вуаль или штору в 2D":"";
+      if(!enabled)button.setAttribute("aria-pressed","false");
+    }
+  }
+  function renderCamera(pose,preset) {
     if(!renderer)return;
     try {
       renderer.render(pose);
-      front.setAttribute("aria-pressed",String(degrees===0));
-      side.setAttribute("aria-pressed",String(degrees===30));
+      for(const button of buttons)button.setAttribute("aria-pressed",String(button.dataset.cameraPreset===preset));
     } catch(err) {
-      front.disabled=side.disabled=true;
+      enablePresets(false);
       controls?.disable();
       status.textContent=err.message;
     }
@@ -46,7 +55,7 @@
     editor.hidden=exportControls.hidden=false;
     toggle.textContent="3D-студия";
     toggle.setAttribute("aria-expanded","false");
-    front.disabled=side.disabled=true;
+    enablePresets(false);
     status.textContent=notice.textContent="";
     toggle.focus();
   }
@@ -60,7 +69,7 @@
     toggle.textContent="Вернуться в 2D";
     toggle.setAttribute("aria-expanded","true");
     status.textContent="Загрузка 3D-студии…";
-    front.disabled=side.disabled=true;
+    enablePresets(false);
     try{
       await load();
       if(!active||ticket!==generation)return;
@@ -76,7 +85,7 @@
       preview.replaceChildren(canvas);
       lossHandler=e=>{
         e.preventDefault();
-        front.disabled=side.disabled=true;
+        enablePresets(false);
         controls?.disable();
         status.textContent="Контекст WebGL потерян. Вернитесь в 2D и откройте студию снова.";
       };
@@ -84,15 +93,14 @@
       renderer=globalThis.Curtain3DRenderer.create(canvas,model);
       controls=globalThis.Curtain3DCameraControls.create(model,renderCamera);
       status.textContent="";
-      front.disabled=side.disabled=false;
-      controls.preset(0);
+      enablePresets(true);
+      controls.preset("front");
     }catch(err){
       if(ticket!==generation)return;
       status.textContent=err.message;
-      front.disabled=side.disabled=true;
+      enablePresets(false);
     }
   }
   toggle.addEventListener("click",()=>active?close():open());
-  front.addEventListener("click",()=>controls?.preset(0));
-  side.addEventListener("click",()=>controls?.preset(30));
+  for(const button of buttons)button.addEventListener("click",()=>controls?.preset(button.dataset.cameraPreset));
 })();

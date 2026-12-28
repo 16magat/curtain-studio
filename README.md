@@ -17,7 +17,7 @@
 
 ## Экспериментальная 3D-студия
 
-Нажмите «3D-студия», затем «Фронтально» или «Справа 30°». Рама, стекло, ручки,
+Нажмите «3D-студия», затем «Прямо» или «Справа 30°». Рама, стекло, ручки,
 подоконник, цилиндрический карниз и полупрозрачная вуаль — отдельные объёмные
 меши. Масштаб исходных слоёв: 5 px = 1 см; это условные, а не измеренные
 физические размеры. Белый фон, фиксированное мягкое освещение и перспективная
@@ -84,3 +84,18 @@ The experimental 3D studio continues to use its existing simplified rod geometry
 Regression tests: `node tests/rod-finials-node.cjs` and
 `python tests/rod_finials.py`. Set `FINIAL_DEMO_DIR` to capture a comparison
 of all four actual rendered previews.
+
+### Camera presets (#17)
+
+The studio provides Front, Left 15 degrees, Right 15 degrees, Fabric detail,
+and the existing Right 30 degrees. Full views fit the scene at 50 mm. The
+fabric detail uses a 100 mm lens, a 12-degree view and a target inside the
+visible fabric mesh. Hide both fabric layers in 2D to disable that view.
+The target and distance adapt to the scene dimensions. Selecting a view
+updates the plan and all manual camera controls; subsequent manual edits
+clear its highlighted button. Reset restores the exact original frontal view.
+No mesh or lighting changes are made.
+
+Test with `node tests/camera-presets-node.cjs` and
+`python tests/camera_presets.py`. Set `CAMERA_PRESETS_DEMO_DIR` to capture
+four real browser screenshots.

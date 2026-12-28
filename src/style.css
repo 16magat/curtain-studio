@@ -483,3 +483,8 @@ header {
   .studio-view #studio-preview { width: min(100%, 60vh); }
   #studio-3d { padding: 12px; }
 }
+
+.studio-controls .camera-presets {
+  flex-wrap: wrap;
+  justify-content: center;
+}
