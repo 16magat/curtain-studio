@@ -46,9 +46,10 @@ function render(i, o) {
     rect(0, 0, w, h, g);
     let d = Math.min(w, h) * 0.049;
     const blur = exteriorBlurValue(o.exteriorBlur);
-    if (o.exteriorImg) drawWindowExterior(c, o.exteriorImg, w, h, d, blur);
-    else drawDemoExterior(c, w, h, d, blur);
-    for (let x of [0, w / 2 - d, w / 2, w - d]) {
+    const panes = o.paneCount === 1 ? 1 : 2;
+    if (o.exteriorImg) drawWindowExterior(c, o.exteriorImg, w, h, d, blur, panes);
+    else drawDemoExterior(c, w, h, d, blur, panes);
+    for (let x of panes === 1 ? [0, w - d] : [0, w / 2 - d, w / 2, w - d]) {
       rect(x, 0, d, h, k);
       shade(x, 0, d, h);
     }
@@ -56,9 +57,14 @@ function render(i, o) {
       rect(0, y, w, d, k);
       shade(0, y, w, d, true);
     }
-    for (let x of [w / 2 - d / 2, w / 2 + d / 2]) {
-      rect(x - 6, h * (o.handleHeight / 100), 12, 65, "#726c61");
-      shade(x - 6, h * (o.handleHeight / 100), 12, 65);
+    // Keep both original handles unchanged in double-pane mode. The single
+    // handle sits on the right rail and also fits very small window sizes.
+    const handleY = h * (o.handleHeight / 100);
+    const handleWidth = panes === 1 ? Math.min(12, d) : 12;
+    const handleHeight = panes === 1 ? Math.min(65, h - handleY) : 65;
+    for (let x of panes === 1 ? [w - d / 2] : [w / 2 - d / 2, w / 2 + d / 2]) {
+      rect(x - handleWidth / 2, handleY, handleWidth, handleHeight, "#726c61");
+      shade(x - handleWidth / 2, handleY, handleWidth, handleHeight);
     }
   } else if (i === 2 || i === 3) {
     c.shadowColor = "#221a1340";

@@ -42,6 +42,19 @@ function refreshTools(o) {
     o.flipHorizontal = !o.flipHorizontal;
     sync();
   };
+  const paneSelect = $("window-panes");
+  const drawnWindow = sel === 1 && !o.img;
+  $("window-panes-field").hidden = !drawnWindow;
+  paneSelect.disabled = !drawnWindow || !!o.locked;
+  paneSelect.value = String(o.paneCount === 1 ? 1 : 2);
+  paneSelect.onchange = () => {
+    const count = Number(paneSelect.value);
+    if (sel !== 1 || state[1] !== o || o.img || o.locked ||
+        ![1, 2].includes(count) || count === (o.paneCount === 1 ? 1 : 2)) return;
+    save();
+    o.paneCount = count;
+    sync();
+  };
   $("rod").hidden = $("sill").hidden = !hasFabric;
   for (const id of ["ratio", "center", "rod", "sill", "upload"])
     $(id).disabled = !!o.locked;
