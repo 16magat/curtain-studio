@@ -4,7 +4,7 @@
   const toggle=$("studio-toggle"), editor=$("editor-2d"), exportControls=$("editor-export");
   const studio=$("studio-3d"),preview=$("studio-preview"),status=$("studio-status");
   const notice=$("studio-notice"),buttons=[...studio.querySelectorAll("[data-camera-preset]")];
-  let active=false, generation=0, loading=null, renderer=null, canvas=null, lossHandler=null, controls=null;
+  let active=false, generation=0, loading=null, renderer=null, canvas=null, lossHandler=null, controls=null, lighting=null;
   function script(path){
     return new Promise((resolve,reject)=>{
       const tag=document.createElement("script");
@@ -16,9 +16,12 @@
   function load(){
     if(!loading)loading=(async()=>{
       if(!globalThis.Curtain3DGeometry)await script("src/3d/geometry.js");
+      if(!globalThis.Curtain3DLighting)await script("src/3d/lighting.js");
+      if(!globalThis.Curtain3DShadows)await script("src/3d/shadows.js");
       if(!globalThis.Curtain3DRenderer)await script("src/3d/renderer.js");
       if(!globalThis.Curtain3DCamera)await script("src/3d/camera.js");
       if(!globalThis.Curtain3DCameraPresets)await script("src/3d/camera-presets.js");
+      if(!globalThis.Curtain3DLightingControls)await script("src/3d/lighting-controls.js");
       if(!globalThis.Curtain3DCameraControls)await script("src/3d/camera-controls.js");
     })().catch(err=>{loading=null;throw err;});
     return loading;
@@ -35,11 +38,12 @@
   function renderCamera(pose,preset) {
     if(!renderer)return;
     try {
-      renderer.render(pose);
+      renderer.render(pose,lighting.pose());
       for(const button of buttons)button.setAttribute("aria-pressed",String(button.dataset.cameraPreset===preset));
     } catch(err) {
       enablePresets(false);
       controls?.disable();
+      lighting?.disable();
       status.textContent=err.message;
     }
   }
@@ -47,6 +51,7 @@
     active=false;++generation;
     if(canvas&&lossHandler)canvas.removeEventListener("webglcontextlost",lossHandler);
     if(controls)controls.dispose();
+    lighting?.dispose();lighting=null;
     controls=null;
     if(renderer)renderer.dispose();
     renderer=canvas=lossHandler=null;
@@ -87,11 +92,13 @@
         e.preventDefault();
         enablePresets(false);
         controls?.disable();
+        lighting?.disable();
         status.textContent="Контекст WebGL потерян. Вернитесь в 2D и откройте студию снова.";
       };
       canvas.addEventListener("webglcontextlost",lossHandler);
       renderer=globalThis.Curtain3DRenderer.create(canvas,model);
-      controls=globalThis.Curtain3DCameraControls.create(model,renderCamera);
+      lighting=globalThis.Curtain3DLightingControls.create(model,()=>controls?.refresh());
+      controls=globalThis.Curtain3DCameraControls.create(model,renderCamera,lighting);
       status.textContent="";
       enablePresets(true);
       controls.preset("front");
@@ -99,6 +106,7 @@
       if(ticket!==generation)return;
       status.textContent=err.message;
       enablePresets(false);
+      lighting?.disable();controls?.disable();
     }
   }
   toggle.addEventListener("click",()=>active?close():open());
