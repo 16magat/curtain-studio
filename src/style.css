@@ -330,3 +330,40 @@ header {
 #custom-preset-status:empty {
   display: none;
 }
+
+/* The studio has its own canvas; the original editor is hidden, not rebuilt. */
+#editor-2d[hidden], #editor-export[hidden], #studio-3d[hidden] {
+  display: none;
+}
+#studio-3d {
+  padding: 18px 20px;
+}
+#studio-3d article {
+  width: min(100%, 70vh, 760px);
+}
+.studio-heading, .studio-controls {
+  flex-wrap: wrap;
+}
+.studio-heading strong {
+  font-size: 19px;
+}
+#studio-preview {
+  width: 100%;
+  aspect-ratio: 1;
+  background: #fff;
+  box-shadow: 0 6px 26px #14281e14;
+}
+#studio-preview canvas {
+  width: 100%;
+  height: 100%;
+  cursor: default;
+  touch-action: auto;
+  box-shadow: none;
+}
+.studio-controls button[aria-pressed="true"] {
+  background: #e2eee7;
+  color: #19543f;
+}
+#studio-status:empty, #studio-notice:empty {
+  display: none;
+}
