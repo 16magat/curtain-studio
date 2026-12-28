@@ -62,13 +62,11 @@ function refreshTools(o) {
 function alignTo(target) {
   const o = state[sel];
   if (o.locked) return;
+  const y = bound(target, -1080, 1080);
+  if (y === o.y) return;
   save();
-  o.y = bound(target, -1080, 1080);
+  o.y = y;
   sync();
 }
 $("rod").onclick = () => alignTo(state[3].y + state[3].h / 2);
-function sillPosition(o) {
-  return bound(state[2].y - o.h + o.sillOffset, -1080, 1080);
-}
-
-$("sill").onclick = () => alignTo(sillPosition(state[sel]));
+$("sill").onclick = () => alignTo(state[2].y - state[sel].h);

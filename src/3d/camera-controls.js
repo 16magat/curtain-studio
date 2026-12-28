@@ -9,7 +9,7 @@
   function create(model,onRender,lighting,room){
     const camera=C.create(model),presets=globalThis.Curtain3DCameraPresets.create(model);
     const panel=$("studio-camera-panel"),form=$("studio-camera-fields"),
-      container=$("studio-plan"),reset=$("studio-camera-reset");
+      container=$("studio-plan");
     const plan=document.createElement("canvas");
     plan.width=620;plan.height=400;
     plan.setAttribute("aria-label","План сверху. Перетаскивайте камеру, цель и свет; также доступны числовые поля.");
@@ -160,13 +160,12 @@
     });
     for(const event of ["pointerup","pointercancel","lostpointercapture"])
       plan.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null;});
-    reset.onclick=()=>preset("front");
     panel.disabled=false;
     function disable(){
       enabled=false;cancelAnimationFrame(frame);frame=0;drag=null;panel.disabled=true;
     }
     function dispose(){
-      disable();reset.onclick=null;form.replaceChildren();container.replaceChildren();
+      disable();form.replaceChildren();container.replaceChildren();
     }
     return {preset,hasPreset:presets.has,refresh:()=>schedule(activePreset),disable,dispose};
   }
