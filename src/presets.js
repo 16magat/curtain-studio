@@ -35,6 +35,7 @@
     if (i === 1) {
       layer.handleHeight = o.handleHeight ?? 59;
       layer.exteriorBlur = o.exteriorBlur ?? 0;
+      layer.paneCount = o.paneCount === 1 ? 1 : 2;
     }
     if (i === 4 || i === 5) layer.sillOffset = o.sillOffset ?? 0;
     return layer;
@@ -53,7 +54,8 @@
       (o.ratio === null || within(o.ratio, 1 / 2160, 2160)) &&
       (i !== 1 || (within(o.handleHeight, 40, 70) &&
         (o.exteriorBlur === undefined ||
-          (Number.isInteger(o.exteriorBlur) && within(o.exteriorBlur, 0, 20))))) &&
+          (Number.isInteger(o.exteriorBlur) && within(o.exteriorBlur, 0, 20))) &&
+        (o.paneCount === undefined || [1, 2].includes(o.paneCount)))) &&
       ((i !== 4 && i !== 5) || within(o.sillOffset, -60, 60));
   }
 
