@@ -99,3 +99,26 @@ No mesh or lighting changes are made.
 Test with `node tests/camera-presets-node.cjs` and
 `python tests/camera_presets.py`. Set `CAMERA_PRESETS_DEMO_DIR` to capture
 four real browser screenshots.
+
+### Studio lighting (#18)
+
+The experimental 3D studio includes a movable light on the top-down plan
+(yellow diamond). Set its position, distance from the front of the scene
+and height from the scene's bottom in centimetres, intensity (0–200%),
+temperature (2700–7500 K, with 3200/5000/6500 K presets), source diameter
+(1–150 cm) and shadow softness (0–100%). Reset restores the default light
+without resetting the camera. Settings are session-only; 2D remains intact.
+
+Two local 1024² (or smaller on limited GPUs) WebGL 1 shadow maps distinguish
+opaque blockers and a nearest translucent blocker. The maps are cached
+until the light's position changes. A size- and blocker-distance-dependent
+PCF filter approximates soft shadows; white-balanced RGB, distance falloff,
+ambient fill and a highlight shoulder preserve visible fabric folds.
+This is not a physically complete area-light or multilayer scattering
+simulation: glass transmits the key light, translucent shadow opacity is
+approximate, and there is no wall/floor shadow outside the scene's geometry.
+The preview background remains pure white.
+
+Tests: `node tests/studio-lighting-node.cjs` and
+`python tests/studio_lighting.py`. Set `LIGHTING_DEMO_DIR` to capture
+five real preview screenshots.

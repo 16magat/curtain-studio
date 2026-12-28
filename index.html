@@ -157,19 +157,30 @@
         <div class="studio-planning">
           <div class="camera-panel">
             <h2>План сверху</h2>
-            <div id="studio-plan" aria-label="Интерактивный план камеры"></div>
+            <div id="studio-plan" aria-label="Интерактивный план камеры и освещения"></div>
             <div class="plan-legend">
               <span><i class="plan-key window-key"></i>Окно</span>
               <span><i class="plan-key veil-key"></i>Вуаль</span>
               <span><i class="plan-key camera-key"></i>Камера</span>
               <span><i class="plan-key target-key"></i>Цель</span>
+              <span><i class="plan-key light-key"></i>Свет</span>
             </div>
-            <p class="camera-hint">Перетащите камеру или оранжевую точку наведения.</p>
+            <p class="camera-hint">Перетащите камеру, цель или жёлтый источник света.</p>
           </div>
           <fieldset id="studio-camera-panel" class="camera-panel" disabled>
             <legend>Настройки камеры</legend>
             <div id="studio-camera-fields"></div>
             <button type="button" id="studio-camera-reset">Сбросить камеру</button>
+          </fieldset>
+          <fieldset id="studio-lighting-panel" class="camera-panel" disabled>
+            <legend>Освещение</legend>
+            <div class="light-presets" role="group" aria-label="Цветовая температура">
+              <button type="button" data-light-temperature="3200" aria-pressed="false">Тёплый</button>
+              <button type="button" data-light-temperature="5000" aria-pressed="true">Нейтральный</button>
+              <button type="button" data-light-temperature="6500" aria-pressed="false">Дневной</button>
+            </div>
+            <div id="studio-lighting-fields"></div>
+            <button type="button" id="studio-lighting-reset">Сбросить освещение</button>
           </fieldset>
         </div>
         <div class="studio-view">

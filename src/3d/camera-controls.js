@@ -6,23 +6,28 @@
     ["x","Смещение, см"],["distance","Дистанция, см"],["height","Высота, см"],
     ["yaw","Поворот, °"],["pitch","Наклон, °"],["focal","Фокус, мм"]
   ];
-  function create(model,onRender){
+  function create(model,onRender,lighting){
     const camera=C.create(model),presets=globalThis.Curtain3DCameraPresets.create(model);
     const panel=$("studio-camera-panel"),form=$("studio-camera-fields"),
       container=$("studio-plan"),reset=$("studio-camera-reset");
     const plan=document.createElement("canvas");
     plan.width=620;plan.height=400;
-    plan.setAttribute("aria-label","План сверху. Перетаскивайте камеру и цель; также доступны числовые поля.");
+    plan.setAttribute("aria-label","План сверху. Перетаскивайте камеру, цель и свет; также доступны числовые поля.");
     container.replaceChildren(plan);
     const ctx=plan.getContext("2d"),inputs={};
     const bounds=camera.planBounds(),padding=25;
+    if(lighting){
+      const lb=lighting.planBounds();
+      for(const k of ["minX","minZ"])bounds[k]=Math.min(bounds[k],lb[k]);
+      for(const k of ["maxX","maxZ"])bounds[k]=Math.max(bounds[k],lb[k]);
+    }
     const scale=Math.min((plan.width-2*padding)/(bounds.maxX-bounds.minX),
       (plan.height-2*padding)/(bounds.maxZ-bounds.minZ));
     const offsetX=(plan.width-(bounds.maxX-bounds.minX)*scale)/2;
     const offsetY=(plan.height-(bounds.maxZ-bounds.minZ)*scale)/2;
     const project=(x,z)=>[offsetX+(x-bounds.minX)*scale,offsetY+(z-bounds.minZ)*scale];
     const unproject=(x,y)=>[(x-offsetX)/scale+bounds.minX,(y-offsetY)/scale+bounds.minZ];
-    let frame=0,enabled=true,drag=null;
+    let frame=0,enabled=true,drag=null,activePreset=null;
     const rounded=n=>Math.round(n*10)/10;
     for(const [key,label] of fields){
       const row=document.createElement("div");row.className="camera-field";
@@ -91,6 +96,7 @@
       line(p,ray(-1),"#398e7860");line(p,ray(1),"#398e7860");
       footprint(model.meshes.filter(m=>m.name.startsWith("frame-")||m.name.startsWith("glass-")),"#98704e");
       footprint(model.meshes.filter(m=>m.name==="veil"),"#b7c7cf");
+      lighting?.drawPlan(ctx,project,plan);
       ctx.setLineDash([6,5]);line(p,t,"#215748",1.5);ctx.setLineDash([]);
       // Direction arrow/camera icon, then independent target marker.
       const a=project(eye[0]+horizontal[0]*18/scale,eye[2]+horizontal[2]*18/scale);
@@ -110,11 +116,13 @@
     }
     function render(preset){
       if(!enabled)return;
-      drawPlan();onRender(camera.pose(),preset);
+      activePreset=preset;drawPlan();onRender(camera.pose(),preset);
     }
-    function schedule(){
-      if(!enabled||frame)return;
-      frame=requestAnimationFrame(()=>{frame=0;render(null);});
+    function schedule(preset=null){
+      if(!enabled)return;
+      activePreset=preset;
+      if(frame)return;
+      frame=requestAnimationFrame(()=>{frame=0;render(activePreset);});
     }
     function change(key,value,skip){
       if(!enabled)return;
@@ -132,7 +140,9 @@
     plan.addEventListener("pointerdown",e=>{
       if(!enabled||drag||e.button!==0)return;
       const p=pointer(e),pose=camera.pose();
-      const markers=[["camera",pose.eye],["target",pose.target]].map(([key,v])=>{
+      const points=[["camera",pose.eye],["target",pose.target]];
+      if(lighting)points.push(["light",lighting.position()]);
+      const markers=points.map(([key,v])=>{
         const center=project(v[0],v[2]);
         return {key,center,distance:Math.hypot(p[0]-center[0],p[1]-center[1])};
       }).sort((a,b)=>a.distance-b.distance);
@@ -144,7 +154,8 @@
     plan.addEventListener("pointermove",e=>{
       if(!enabled||!drag||drag.id!==e.pointerId)return;
       const [x,y]=pointer(e),[wx,wz]=unproject(x+drag.dx,y+drag.dy);
-      camera.drag(drag.key,wx,wz);sync();schedule();
+      if(drag.key==="light")lighting.drag(wx,wz);
+      else{camera.drag(drag.key,wx,wz);sync();schedule();}
     });
     for(const event of ["pointerup","pointercancel","lostpointercapture"])
       plan.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null;});
@@ -156,7 +167,7 @@
     function dispose(){
       disable();reset.onclick=null;form.replaceChildren();container.replaceChildren();
     }
-    return {preset,hasPreset:presets.has,disable,dispose};
+    return {preset,hasPreset:presets.has,refresh:()=>schedule(activePreset),disable,dispose};
   }
   globalThis.Curtain3DCameraControls={create};
 })();

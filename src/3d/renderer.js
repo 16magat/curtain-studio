@@ -7,31 +7,91 @@
     attribute vec3 aNormal;
     uniform mat4 uView;
     uniform mat4 uProjection;
+    uniform mat4 uLightView;
+    uniform mat4 uLightProjection;
     varying vec3 vNormal;
     varying vec3 vPosition;
+    varying vec4 vLightClip;
+    varying float vLightDepth;
     void main() {
       vNormal = aNormal;
       vPosition = aPosition;
+      vec4 lightView=uLightView*vec4(aPosition,1.0);
+      vLightClip=uLightProjection*lightView;
+      vLightDepth=-lightView.z;
       gl_Position = uProjection * uView * vec4(aPosition, 1.0);
     }
   `;
   const fragmentSource=`
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
     precision mediump float;
+    #endif
     uniform vec3 uColor;
     uniform float uAlpha;
     uniform float uShine;
     uniform vec3 uEye;
+    uniform vec3 uLightEye;
+    uniform vec3 uLightColor;
+    uniform float uIntensity;
+    uniform float uReferenceDistance;
+    uniform float uLightSize;
+    uniform float uSoftness;
+    uniform float uLightFar;
+    uniform float uShadowResolution;
+    uniform float uLightTan;
+    uniform sampler2D uOpaqueShadow;
+    uniform sampler2D uTranslucentShadow;
+    uniform float uFabric;
     varying vec3 vNormal;
     varying vec3 vPosition;
+    varying vec4 vLightClip;
+    varying float vLightDepth;
+    float depthOf(vec4 sampleValue){return sampleValue.r+sampleValue.g/255.0;}
+    float visibility(vec3 n,vec3 key){
+      vec2 uv=vLightClip.xy/vLightClip.w*0.5+0.5;
+      if(vLightClip.w<=0.0||uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0)return 1.0;
+      float depth=vLightDepth/uLightFar;
+      // Bias in scene centimetres, with a larger allowance at grazing angles.
+      float bias=(0.20+0.45*(1.0-abs(dot(n,key))))/uLightFar;
+      float nearBlock=min(depthOf(texture2D(uOpaqueShadow,uv)),depthOf(texture2D(uTranslucentShadow,uv)));
+      float gap=max(0.0,(depth-nearBlock)*uLightFar);
+      float spread=uLightSize*gap/max(1.0,nearBlock*uLightFar);
+      float pixelSpread=spread*uShadowResolution/max(1.0,2.0*vLightDepth*uLightTan);
+      // A small fixed filter prevents aliasing even with hard shadows.
+      // Source size and blocker distance broaden the penumbra approximation.
+      float radius=clamp(0.65+uSoftness*(1.8+uLightSize*0.025+pixelSpread),0.65,10.0);
+      float light=0.0;
+      for(int y=0;y<4;y++)for(int x=0;x<4;x++){
+        vec2 tap=uv+(vec2(float(x),float(y))-1.5)*radius/(1.5*uShadowResolution);
+        vec4 opaque=texture2D(uOpaqueShadow,tap);
+        vec4 trans=texture2D(uTranslucentShadow,tap);
+        float a=step(depthOf(opaque)+bias,depth)*opaque.b;
+        float b=step(depthOf(trans)+bias,depth)*trans.b;
+        light+=(1.0-a)*(1.0-b);
+      }
+      return light/16.0;
+    }
     void main() {
-      vec3 n = normalize(vNormal);
-      if (!gl_FrontFacing) n = -n;
-      vec3 key = normalize(vec3(-0.65, 0.85, 0.8));
-      vec3 fill = normalize(vec3(0.7, 0.2, 0.6));
-      vec3 view = normalize(uEye - vPosition);
-      float diffuse = 0.61 + 0.29 * max(dot(n,key),0.0) + 0.10 * max(dot(n,fill),0.0);
-      float specular = uShine * 0.20 * pow(max(dot(n,normalize(key+view)),0.0),18.0);
-      gl_FragColor = vec4(min(vec3(1.0), uColor * diffuse + vec3(specular)),uAlpha);
+      vec3 n=normalize(vNormal);
+      if(!gl_FrontFacing)n=-n;
+      vec3 lightVector=uLightEye-vPosition;
+      vec3 key=normalize(lightVector);
+      vec3 fill=normalize(vec3(0.7,0.2,0.6));
+      vec3 view=normalize(uEye-vPosition);
+      float ndl=dot(n,key);
+      // A two-sided approximation of light transmitted by the white voile.
+      float diffuse=mix(max(ndl,0.0),0.15+0.85*abs(ndl),uFabric);
+      float distanceRatio=uReferenceDistance/max(1.0,length(lightVector));
+      float att=clamp(distanceRatio*distanceRatio,0.22,1.6);
+      float direct=uIntensity*att*visibility(n,key);
+      float ambient=0.53+0.10*max(dot(n,fill),0.0);
+      float specular=uShine*0.12*pow(max(dot(n,normalize(key+view)),0.0),18.0);
+      vec3 color=uColor*ambient+uLightColor*direct*(uColor*0.56*diffuse+vec3(specular));
+      // A smooth highlight shoulder keeps detail on high-intensity white surfaces.
+      color=min(color,vec3(0.82))+0.17*(1.0-exp(-max(color-0.82,vec3(0.0))/0.17));
+      gl_FragColor=vec4(color,uAlpha);
     }
   `;
   function viewMatrix(eye,target) {
@@ -51,19 +111,20 @@
     if(!shader) throw Error("Не удалось создать шейдер WebGL.");
     gl.shaderSource(shader,source);gl.compileShader(shader);
     if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){
-      gl.deleteShader(shader);throw Error("Устройство не поддерживает шейдеры студии.");
+      const log=gl.getShaderInfoLog(shader);
+      gl.deleteShader(shader);throw Error("Устройство не поддерживает шейдеры студии. "+(log||""));
     }
     return shader;
   }
-  function program(gl) {
+  function program(gl,vs=vertexSource,fs=fragmentSource) {
     let v,f,p;
     try{
-      v=compile(gl,gl.VERTEX_SHADER,vertexSource);
-      f=compile(gl,gl.FRAGMENT_SHADER,fragmentSource);
+      v=compile(gl,gl.VERTEX_SHADER,vs);
+      f=compile(gl,gl.FRAGMENT_SHADER,fs);
       p=gl.createProgram();
       if(!p) throw Error("Не удалось создать программу WebGL.");
       gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);
-      if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error("Не удалось запустить шейдеры студии.");
+      if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error("Не удалось запустить шейдеры студии. "+(gl.getProgramInfoLog(p)||""));
       return p;
     } catch(err){ if(p)gl.deleteProgram(p);throw err; }
     finally{if(v)gl.deleteShader(v);if(f)gl.deleteShader(f);}
@@ -74,11 +135,12 @@
       alpha:false,antialias:true,depth:true,preserveDrawingBuffer:true
     });
     if(!gl) throw Error("WebGL недоступен. Вернитесь в 2D или включите аппаратное ускорение браузера.");
-    let p, disposed=false;
+    let p, shadows, disposed=false;
     const records=[];
     function dispose(){
       if(disposed)return;
       disposed=true;
+      shadows?.dispose();
       for(const r of records)gl.deleteBuffer(r.buffer);
       if(p)gl.deleteProgram(p);
       // The launcher removes its context-loss listener before explicitly releasing.
@@ -96,18 +158,24 @@
         gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
         gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.vertices),gl.STATIC_DRAW);
       }
+      shadows=globalThis.Curtain3DShadows.create(gl,records,program,viewMatrix,projectionMatrix);
+      const defaultLight=globalThis.Curtain3DLighting.create(model);
       const position=gl.getAttribLocation(p,"aPosition"),normal=gl.getAttribLocation(p,"aNormal");
       const u={};
-      for(const name of ["View","Projection","Eye","Color","Alpha","Shine"])
+      for(const name of ["View","Projection","Eye","Color","Alpha","Shine","LightView","LightProjection",
+        "LightEye","LightColor","Intensity","ReferenceDistance","LightSize","Softness","LightFar",
+        "ShadowResolution","LightTan","OpaqueShadow","TranslucentShadow","Fabric"])
         u[name]=gl.getUniformLocation(p,"u"+name);
       gl.enable(gl.DEPTH_TEST);
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.BACK);
       gl.clearColor(1,1,1,1);
       gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-      function render(view) {
+      function render(view,light=defaultLight.pose()) {
         if(disposed||gl.isContextLost())throw Error("Контекст WebGL потерян. Откройте студию заново.");
         const camera=typeof view==="number"?G.camera(model,view):view;
+        // Shadow maps are redrawn only if the physical light position changes.
+        const shadow=shadows.update(light);shadows.bind();
         gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
         gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.useProgram(p);
@@ -115,6 +183,14 @@
         gl.uniformMatrix4fv(u.Projection,false,projectionMatrix(camera.fov,
           gl.drawingBufferWidth/gl.drawingBufferHeight,camera.near,camera.far));
         gl.uniform3fv(u.Eye,camera.eye);
+        gl.uniformMatrix4fv(u.LightView,false,shadow.view);
+        gl.uniformMatrix4fv(u.LightProjection,false,shadow.projection);
+        gl.uniform3fv(u.LightEye,light.eye);gl.uniform3fv(u.LightColor,light.color);
+        gl.uniform1f(u.Intensity,light.intensity);gl.uniform1f(u.ReferenceDistance,light.referenceDistance);
+        gl.uniform1f(u.LightSize,light.size);gl.uniform1f(u.Softness,light.softness);
+        gl.uniform1f(u.LightFar,light.far);gl.uniform1f(u.LightTan,Math.tan(light.fov/2));
+        gl.uniform1f(u.ShadowResolution,shadows.resolution);
+        gl.uniform1i(u.OpaqueShadow,0);gl.uniform1i(u.TranslucentShadow,1);
         gl.enableVertexAttribArray(position);gl.enableVertexAttribArray(normal);
         function draw(r){
           gl.bindBuffer(gl.ARRAY_BUFFER,r.buffer);
@@ -122,6 +198,7 @@
           gl.vertexAttribPointer(normal,3,gl.FLOAT,false,24,12);
           gl.uniform3fv(u.Color,r.mat.color);
           gl.uniform1f(u.Alpha,r.mat.alpha);gl.uniform1f(u.Shine,r.mat.shine);
+          gl.uniform1f(u.Fabric,r.name==="veil"?1:0);
           if(r.name==="veil")gl.disable(gl.CULL_FACE);else gl.enable(gl.CULL_FACE);
           gl.drawArrays(gl.TRIANGLES,0,r.count);
         }
@@ -133,6 +210,7 @@
         const depth=r=>G.dot(G.sub(camera.eye,r.center),direction);
         records.filter(r=>r.mat.alpha<1).sort((a,b)=>depth(b)-depth(a)).forEach(draw);
         gl.depthMask(true);gl.disable(gl.BLEND);
+        gl.disableVertexAttribArray(position);gl.disableVertexAttribArray(normal);
         gl.bindBuffer(gl.ARRAY_BUFFER,null);
       }
       return {render,dispose};
