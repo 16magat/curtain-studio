@@ -7,7 +7,7 @@
     ["yaw","Поворот, °"],["pitch","Наклон, °"],["focal","Фокус, мм"]
   ];
   function create(model,onRender){
-    const camera=C.create(model);
+    const camera=C.create(model),presets=globalThis.Curtain3DCameraPresets.create(model);
     const panel=$("studio-camera-panel"),form=$("studio-camera-fields"),
       container=$("studio-plan"),reset=$("studio-camera-reset");
     const plan=document.createElement("canvas");
@@ -120,10 +120,10 @@
       if(!enabled)return;
       camera.set(key,value);sync(skip);schedule();
     }
-    function preset(angle){
-      if(!enabled)return;
+    function preset(id){
+      if(!enabled||!camera.applyPose(presets.get(id)))return;
       cancelAnimationFrame(frame);frame=0;
-      camera.reset(angle);sync();render(angle);
+      sync();render(id);
     }
     const pointer=e=>{
       const r=plan.getBoundingClientRect();
@@ -148,7 +148,7 @@
     });
     for(const event of ["pointerup","pointercancel","lostpointercapture"])
       plan.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null;});
-    reset.onclick=()=>preset(0);
+    reset.onclick=()=>preset("front");
     panel.disabled=false;
     function disable(){
       enabled=false;cancelAnimationFrame(frame);frame=0;drag=null;panel.disabled=true;
@@ -156,7 +156,7 @@
     function dispose(){
       disable();reset.onclick=null;form.replaceChildren();container.replaceChildren();
     }
-    return {preset,disable,dispose};
+    return {preset,hasPreset:presets.has,disable,dispose};
   }
   globalThis.Curtain3DCameraControls={create};
 })();
