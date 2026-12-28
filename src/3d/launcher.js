@@ -4,7 +4,7 @@
   const toggle=$("studio-toggle"), editor=$("editor-2d"), exportControls=$("editor-export");
   const studio=$("studio-3d"),preview=$("studio-preview"),status=$("studio-status");
   const notice=$("studio-notice"),buttons=[...studio.querySelectorAll("[data-camera-preset]")];
-  let active=false, generation=0, loading=null, renderer=null, canvas=null, lossHandler=null, controls=null, lighting=null;
+  let active=false, generation=0, loading=null, renderer=null, canvas=null, lossHandler=null, controls=null, lighting=null, room=null,roomControls=null;
   function script(path){
     return new Promise((resolve,reject)=>{
       const tag=document.createElement("script");
@@ -18,6 +18,9 @@
       if(!globalThis.Curtain3DGeometry)await script("src/3d/geometry.js");
       if(!globalThis.Curtain3DLighting)await script("src/3d/lighting.js");
       if(!globalThis.Curtain3DShadows)await script("src/3d/shadows.js");
+      if(!globalThis.Curtain3DRoomMaterials)await script("src/3d/room-materials.js");
+      if(!globalThis.Curtain3DRoom)await script("src/3d/room.js");
+      if(!globalThis.Curtain3DRoomControls)await script("src/3d/room-controls.js");
       if(!globalThis.Curtain3DRenderer)await script("src/3d/renderer.js");
       if(!globalThis.Curtain3DCamera)await script("src/3d/camera.js");
       if(!globalThis.Curtain3DCameraPresets)await script("src/3d/camera-presets.js");
@@ -43,7 +46,7 @@
     } catch(err) {
       enablePresets(false);
       controls?.disable();
-      lighting?.disable();
+      lighting?.disable();roomControls?.disable();
       status.textContent=err.message;
     }
   }
@@ -52,6 +55,7 @@
     if(canvas&&lossHandler)canvas.removeEventListener("webglcontextlost",lossHandler);
     if(controls)controls.dispose();
     lighting?.dispose();lighting=null;
+    roomControls?.dispose();roomControls=room=null;
     controls=null;
     if(renderer)renderer.dispose();
     renderer=canvas=lossHandler=null;
@@ -80,7 +84,7 @@
       if(!active||ticket!==generation)return;
       const snapshot=globalThis.Curtain3DGeometry.snapshot(copy);
       const model=globalThis.Curtain3DGeometry.build(snapshot);
-      notice.textContent="Пробная геометрия: белый фон и однотонная вуаль вместо реальной ткани. "+
+      notice.textContent="Пробная геометрия: каталожный фон или интерьер комнаты и однотонная вуаль вместо реальной ткани. "+
         "Размеры и положения перенесены в относительном масштабе (5 px = 1 см)."+
         (snapshot.some(o=>o.photo||o.exterior||o.texture)?
           " Загруженные фото, пейзаж и текстуры заменены демонстрационными материалами; в 2D они сохранены.":"");
@@ -92,13 +96,15 @@
         e.preventDefault();
         enablePresets(false);
         controls?.disable();
-        lighting?.disable();
+        lighting?.disable();roomControls?.disable();
         status.textContent="Контекст WebGL потерян. Вернитесь в 2D и откройте студию снова.";
       };
       canvas.addEventListener("webglcontextlost",lossHandler);
-      renderer=globalThis.Curtain3DRenderer.create(canvas,model);
+      room=globalThis.Curtain3DRoom.create(model,snapshot[1]);
+      renderer=globalThis.Curtain3DRenderer.create(canvas,model,room);
       lighting=globalThis.Curtain3DLightingControls.create(model,()=>controls?.refresh());
-      controls=globalThis.Curtain3DCameraControls.create(model,renderCamera,lighting);
+      roomControls=globalThis.Curtain3DRoomControls.create(room,()=>controls?.refresh());
+      controls=globalThis.Curtain3DCameraControls.create(model,renderCamera,lighting,room);
       status.textContent="";
       enablePresets(true);
       controls.preset("front");
@@ -106,7 +112,7 @@
       if(ticket!==generation)return;
       status.textContent=err.message;
       enablePresets(false);
-      lighting?.disable();controls?.disable();
+      lighting?.disable();roomControls?.disable();controls?.disable();
     }
   }
   toggle.addEventListener("click",()=>active?close():open());
