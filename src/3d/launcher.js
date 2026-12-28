@@ -4,7 +4,7 @@
   const toggle=$("studio-toggle"), editor=$("editor-2d"), exportControls=$("editor-export");
   const studio=$("studio-3d"),preview=$("studio-preview"),status=$("studio-status");
   const notice=$("studio-notice"),front=$("studio-front"),side=$("studio-side");
-  let active=false, generation=0, loading=null, renderer=null, canvas=null, lossHandler=null;
+  let active=false, generation=0, loading=null, renderer=null, canvas=null, lossHandler=null, controls=null;
   function script(path){
     return new Promise((resolve,reject)=>{
       const tag=document.createElement("script");
@@ -17,23 +17,28 @@
     if(!loading)loading=(async()=>{
       if(!globalThis.Curtain3DGeometry)await script("src/3d/geometry.js");
       if(!globalThis.Curtain3DRenderer)await script("src/3d/renderer.js");
+      if(!globalThis.Curtain3DCamera)await script("src/3d/camera.js");
+      if(!globalThis.Curtain3DCameraControls)await script("src/3d/camera-controls.js");
     })().catch(err=>{loading=null;throw err;});
     return loading;
   }
-  function camera(degrees) {
+  function renderCamera(pose,degrees) {
     if(!renderer)return;
     try {
-      renderer.render(degrees);
+      renderer.render(pose);
       front.setAttribute("aria-pressed",String(degrees===0));
       side.setAttribute("aria-pressed",String(degrees===30));
     } catch(err) {
       front.disabled=side.disabled=true;
+      controls?.disable();
       status.textContent=err.message;
     }
   }
   function close() {
     active=false;++generation;
     if(canvas&&lossHandler)canvas.removeEventListener("webglcontextlost",lossHandler);
+    if(controls)controls.dispose();
+    controls=null;
     if(renderer)renderer.dispose();
     renderer=canvas=lossHandler=null;
     preview.replaceChildren();
@@ -72,13 +77,15 @@
       lossHandler=e=>{
         e.preventDefault();
         front.disabled=side.disabled=true;
+        controls?.disable();
         status.textContent="Контекст WebGL потерян. Вернитесь в 2D и откройте студию снова.";
       };
       canvas.addEventListener("webglcontextlost",lossHandler);
       renderer=globalThis.Curtain3DRenderer.create(canvas,model);
+      controls=globalThis.Curtain3DCameraControls.create(model,renderCamera);
       status.textContent="";
       front.disabled=side.disabled=false;
-      camera(0);
+      controls.preset(0);
     }catch(err){
       if(ticket!==generation)return;
       status.textContent=err.message;
@@ -86,6 +93,6 @@
     }
   }
   toggle.addEventListener("click",()=>active?close():open());
-  front.addEventListener("click",()=>camera(0));
-  side.addEventListener("click",()=>camera(30));
+  front.addEventListener("click",()=>controls?.preset(0));
+  side.addEventListener("click",()=>controls?.preset(30));
 })();

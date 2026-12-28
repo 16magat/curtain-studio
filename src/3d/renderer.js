@@ -105,9 +105,9 @@
       gl.cullFace(gl.BACK);
       gl.clearColor(1,1,1,1);
       gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-      function render(degrees) {
+      function render(view) {
         if(disposed||gl.isContextLost())throw Error("Контекст WebGL потерян. Откройте студию заново.");
-        const camera=G.camera(model,degrees);
+        const camera=typeof view==="number"?G.camera(model,view):view;
         gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
         gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.useProgram(p);
