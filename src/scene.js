@@ -10,11 +10,13 @@ const layer = (name, x, y, w, h, color, a = 100) => ({
   color,
   a,
 });
+const rodFinialShapes = ["round", "cylinder", "cone", "none"];
+const rodFinialShape = value => rodFinialShapes.includes(value) ? value : "round";
 const base = [
   layer("Фон", 0, 0, 1080, 1080, "#ffffff"),
   { ...layer("Окно", 182, 110, 716, 760, "#915e3c"), handleHeight: 59, exteriorBlur: 0, paneCount: 2 },
   layer("Подоконник", 145, 870, 790, 26, "#915e3c"),
-  layer("Карниз", 118, 48, 844, 20, "#bc9060"),
+  { ...layer("Карниз", 118, 48, 844, 20, "#bc9060"), finialShape: "round" },
   { ...layer("Вуаль", 165, 65, 750, 788, "#ffffff", 72), sillOffset: 0 },
   { ...layer("Штора", 141, 44, 798, 865, "#ac9076"), sillOffset: 0 },
 ];

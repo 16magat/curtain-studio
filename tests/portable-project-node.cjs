@@ -70,6 +70,7 @@ function embedded(mime,b,w,h) {
   data.layers[1].exteriorImg=embedded("image/webp",webp(75,25),75,25);
   data.layers[1].paneCount=1;
   data.layers[1].exteriorBlur=12;
+  data.layers[3].finialShape="cone";
   data.layers[2].sillTexture=embedded("image/png",png(100,50),100,50);
   data.layers[5].img=embedded("image/png",png(200,100),200,100);
   Object.assign(data.layers[5],{brightness:123,flipHorizontal:true,locked:true,sillOffset:20});
@@ -79,6 +80,8 @@ function embedded(mime,b,w,h) {
   assert.deepEqual(plain(await encode(restored.layers,restored.selected)),data);
   assert.equal(urls.size,0);
   assert.equal(revoked.length,4);
+  const legacy=structuredClone(original);delete legacy.layers[3].finialShape;
+  assert.equal((await decode(legacy)).layers[3].finialShape,"round");
   assert.deepEqual(plain(await evaluate("portableProject.encode(state,sel)")),original);
   for(const mutate of [
     d=>d.version=2,d=>d.selected=9,d=>d.layers.pop(),d=>d.layers[1].paneCount=4,
@@ -89,6 +92,8 @@ function embedded(mime,b,w,h) {
     d=>d.layers[0].img.height=11,
     d=>d.layers[1].exteriorImg.base64=png(75,25).toString("base64"),
     d=>d.layers[1].extra="bad",
+    d=>d.layers[3].finialShape="invalid",d=>d.layers[3].finialShape=null,
+    d=>d.layers[2].finialShape="cone",
     d=>{const b=png(200,100);b[b.length-1]=66;d.layers[5].img.base64=b.toString("base64");},
     d=>d.layers[5].img.base64=png(8192,8192).toString("base64"),
   ]){

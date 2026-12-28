@@ -81,6 +81,7 @@ const portableProject = (() => {
       result.exteriorBlur = o.exteriorBlur ?? 0;
       result.paneCount = o.paneCount ?? 2;
     }
+    if (i === 3) result.finialShape = o.finialShape ?? "round";
     if (i === 4 || i === 5) result.sillOffset = o.sillOffset ?? 0;
     return result;
   }
@@ -89,7 +90,8 @@ const portableProject = (() => {
     const settings = layerSettings(base[i], i);
     const keys = Object.keys(settings);
     require(onlyKeys(o, [...keys, ...imageKeys(i)]) &&
-      keys.every(k => Object.hasOwn(o, k)) &&
+      // Older v1 files omit the finial shape; keep their round default.
+      keys.every(k => k === "finialShape" || Object.hasOwn(o, k)) &&
       o.name === settings.name &&
       integer(o.x, -1080, 1080) && integer(o.y, -1080, 1080) &&
       integer(o.w, 1, 2160) && integer(o.h, 1, 2160) &&
@@ -100,6 +102,7 @@ const portableProject = (() => {
       (o.ratio === null || (Number.isFinite(o.ratio) && o.ratio >= 1 / 2160 && o.ratio <= 2160)) &&
       (i !== 1 || (integer(o.handleHeight, 40, 70) && integer(o.exteriorBlur, 0, 20) &&
         [1, 2].includes(o.paneCount))) &&
+      (i !== 3 || !Object.hasOwn(o, "finialShape") || rodFinialShapes.includes(o.finialShape)) &&
       ((i !== 4 && i !== 5) || integer(o.sillOffset, -60, 60)));
     return layerSettings(o, i);
   }

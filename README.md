@@ -71,3 +71,16 @@ view at 50 mm. The camera and plan are session-only, leaving 2D history intact.
 
 Free camera tests: `node tests/free-camera-node.cjs` and `python tests/free_camera.py`.
 Set `CAMERA_DEMO_DIR` to capture five real browser demo images.
+
+### Curtain rod finials (2D)
+
+Select the drawn curtain rod and choose Round (default), Cylindrical,
+Conical, or No finials. Both ends scale with the rod thickness and follow
+its length, position, color, and opacity. Uploaded rod photos are unaffected.
+The selection supports Undo, presets, portable project files and Canvas
+exports. Older presets/projects without this setting default to Round.
+The experimental 3D studio continues to use its existing simplified rod geometry.
+
+Regression tests: `node tests/rod-finials-node.cjs` and
+`python tests/rod_finials.py`. Set `FINIAL_DEMO_DIR` to capture a comparison
+of all four actual rendered previews.

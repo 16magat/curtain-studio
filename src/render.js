@@ -14,6 +14,42 @@ function shade(x, y, w, h, vertical = false) {
   );
   rect(x, y, w, h, g);
 }
+// Draw one end in rod-local coordinates; the right profile is a mirror of the left.
+function drawFinial(x, h, color, shape, right) {
+  if (shape === "none") return;
+  c.save();
+  c.translate(x, h / 2);
+  if (right) c.scale(-1, 1);
+
+  c.beginPath();
+  if (shape === "cylinder") {
+    c.rect(-1.3 * h, -0.75 * h, 1.65 * h, 1.5 * h);
+  } else if (shape === "cone") {
+    c.moveTo(-1.45 * h, 0);
+    c.lineTo(0.35 * h, -0.85 * h);
+    c.lineTo(0.35 * h, 0.85 * h);
+    c.closePath();
+  } else {
+    c.arc(0, 0, 1.05 * h, 0, Math.PI * 2);
+  }
+
+  const rgb = color.slice(1).match(/.{2}/g).map(part => parseInt(part, 16));
+  const tint = amount => "rgb(" + rgb.map(v =>
+    Math.round(amount >= 0 ? v + (255 - v) * amount : v * (1 + amount))
+  ).join(",") + ")";
+  const gradient = shape === "round"
+    ? c.createRadialGradient(0, -0.4 * h, 0, 0, 0, 1.1 * h)
+    : c.createLinearGradient(0, -h, 0, h);
+  gradient.addColorStop(0, tint(0.55));
+  gradient.addColorStop(0.5, color);
+  gradient.addColorStop(1, tint(-0.3));
+  c.fillStyle = gradient;
+  c.shadowColor = "#221a1340";
+  c.shadowBlur = h * 0.35;
+  c.shadowOffsetY = h * 0.18;
+  c.fill();
+  c.restore();
+}
 function render(i, o) {
   let { w, h, color: k, img } = o;
   if (img) {
@@ -74,13 +110,11 @@ function render(i, o) {
     else rect(0, 0, w, h, k);
     c.shadowColor = "transparent";
     shade(0, 0, w, h, true);
-    if (i === 3)
-      for (let x of [0, w]) {
-        c.beginPath();
-        c.arc(x, h, 1.05 * h, 0, 7);
-        c.fillStyle = k;
-        c.fill();
-      }
+    if (i === 3) {
+      const shape = rodFinialShape(o.finialShape);
+      drawFinial(0, h, k, shape, false);
+      drawFinial(w, h, k, shape, true);
+    }
   } else if (i === 4) {
     rect(0, 0, w, h, k);
     for (let j = 0; j < 22; j++) {
