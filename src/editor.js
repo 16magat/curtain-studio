@@ -242,6 +242,7 @@ cv.onlostpointercapture = () => {
 let keyboardMove = null;
 
 document.addEventListener("keydown", (e) => {
+  if ($("editor-2d")?.hidden) return;
   const directions = {
     ArrowUp: [0, -1],
     ArrowDown: [0, 1],

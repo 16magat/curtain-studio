@@ -7,7 +7,8 @@
   <link rel="stylesheet" href="src/style.css" />
   <header>
     <strong><b>Ⅲ</b> Curtain Studio</strong>
-    <div class="export-controls">
+    <button id="studio-toggle" type="button" aria-expanded="false" aria-controls="studio-3d">3D-студия</button>
+    <div class="export-controls" id="editor-export">
       <label class="export-field">
         Формат
         <select id="export-format">
@@ -31,7 +32,7 @@
       <span id="export-status" role="status"></span>
     </div>
   </header>
-  <main>
+  <main id="editor-2d">
     <aside>
       <h3>Слои</h3>
       <div id="layers"></div>
@@ -146,6 +147,23 @@
       </p>
     </aside>
   </main>
+  <section id="studio-3d" hidden aria-label="Экспериментальная 3D-студия">
+    <article>
+      <footer class="studio-heading">
+        <strong>3D-студия</strong>
+        <span>Экспериментальный режим</span>
+      </footer>
+      <div id="studio-preview" aria-label="Квадратный 3D-предпросмотр"></div>
+      <footer class="studio-controls">
+        <div class="row" role="group" aria-label="Положение камеры">
+          <button type="button" id="studio-front" aria-pressed="true" disabled>Фронтально</button>
+          <button type="button" id="studio-side" aria-pressed="false" disabled>Справа 30°</button>
+        </div>
+      </footer>
+      <p id="studio-status" role="status"></p>
+      <p id="studio-notice"></p>
+    </article>
+  </section>
   <script src="src/scene.js"></script>
   <script src="src/exterior.js"></script>
   <script src="src/sill-texture.js"></script>
@@ -156,4 +174,5 @@
   <script src="src/export.js"></script>
   <script src="src/presets.js"></script>
   <script src="src/project.js"></script>
+  <script src="src/3d/launcher.js"></script>
 </html>
