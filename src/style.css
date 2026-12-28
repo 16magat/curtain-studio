@@ -488,3 +488,11 @@ header {
   flex-wrap: wrap;
   justify-content: center;
 }
+
+/* Studio light shares the plan and the camera's compact form layout. */
+.light-key { background: #f3c249; border: 1px solid #b68b20; transform: rotate(45deg); }
+#studio-lighting-fields { display: grid; gap: 5px; }
+.light-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.light-presets button { flex: 1 1 auto; font-size: 12px; }
+.light-presets button[aria-pressed="true"] { background: #e2eee7; color: #19543f; }
+#studio-lighting-reset { margin-top: 10px; width: 100%; }
