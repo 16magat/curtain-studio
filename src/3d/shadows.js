@@ -104,7 +104,7 @@
         }
         gl.activeTexture(gl.TEXTURE0);
       }
-      return {update,bind,dispose,resolution};
+      return {update,bind,dispose,resolution,invalidate(){cache=null;}};
     }catch(err){
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);dispose();throw err;
     }

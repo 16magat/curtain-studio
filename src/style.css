@@ -497,6 +497,19 @@ header {
 .light-presets button[aria-pressed="true"] { background: #e2eee7; color: #19543f; }
 #studio-lighting-reset { margin-top: 10px; width: 100%; }
 
+.fabric-panel summary { cursor:pointer; font-weight:600; color:#215748; }
+.fabric-panel fieldset { display:grid; min-width:0; border:0; margin:12px 0 0; padding:0; gap:8px; }
+.fabric-panel label { display:flex; align-items:center; gap:6px; margin:0; font-size:12px; }
+.fabric-panel input[type=checkbox] { width:auto; margin:0; accent-color:#215748; }
+.fabric-panel small { color:#52665b; font-size:12px; }
+.fabric-row { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+.fabric-row > * { min-width:0; margin:0; }
+.fabric-row select { flex:1; }
+.fabric-row #fabric-color { width:38px; }
+.fabric-row #fabric-hex { width:82px; font-family:monospace; }
+@media (min-width: 901px) {
+  .studio-workspace:has(.fabric-panel[open]) .studio-view { position:sticky; top:10px; }
+}
 /* Background controls are kept separate from camera and light settings. */
 #studio-room-panel label { display: block; font-size: 12px; margin-bottom: 4px; }
 #studio-room-panel select { margin: 0 0 8px; padding: 7px 9px; }
