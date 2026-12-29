@@ -4,11 +4,9 @@ const portableProject = (() => {
   const version = 1;
   const maxImageBytes = 20_000_000;
   const maxProjectBytes = 214_000_000; // Eight images, base64 expansion, metadata.
-  const maxSide = 8192;
-  const maxImagePixels = 32_000_000;
-  const maxTotalPixels = 64_000_000;
+  const { maxSide, maxImagePixels, maxTotalPixels } = projectImageLimits;
   const mimeTypes = ["image/png", "image/jpeg", "image/webp"];
-  const imageKeys = (i) => ["img", ...(i === 1 ? ["exteriorImg"] : i === 2 ? ["sillTexture"] : [])];
+  const imageKeys = projectImageKeys;
   const fail = (message) => { throw new Error(message); };
   const require = (condition, message = "Некорректная структура проекта.") => {
     if (!condition) fail(message);
@@ -259,6 +257,13 @@ const portableProject = (() => {
     if (!file || busy) return;
     setBusy(true);
     status.textContent = "Открытие проекта…";
+    const originalState = state;
+    const originalLayers = state.map(o => ({ ...o }));
+    const unchanged = () => state === originalState && state.every((o, i) => {
+      const before = originalLayers[i];
+      return Object.keys(o).length === Object.keys(before).length &&
+        Object.keys(o).every(k => Object.hasOwn(before, k) && Object.is(o[k], before[k]));
+    });
     try {
       if (!file.size || file.size > portableProject.maxProjectBytes)
         throw new Error("Пустой или слишком большой файл.");
@@ -266,6 +271,9 @@ const portableProject = (() => {
       try { data = JSON.parse(await file.text()); }
       catch { throw new Error("Файл JSON повреждён."); }
       const restored = await portableProject.decode(data);
+      // Do not replace a scene that was edited (or opened in 3D) during decoding.
+      if (!unchanged() || $("editor-2d")?.hidden)
+        throw new Error("Сцена изменилась во время загрузки. Текущая композиция не изменена; откройте файл повторно.");
       save();
       state = restored.layers;
       sel = restored.selected;

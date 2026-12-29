@@ -34,6 +34,26 @@ let state = structuredClone(base),
   drag = null;
 // Keep original local image bytes available while the image (including Undo) lives.
 const projectImageFiles = new WeakMap();
+// The live editor and portable project must accept the same image dimensions.
+const projectImageLimits = { maxSide: 8192, maxImagePixels: 32_000_000, maxTotalPixels: 64_000_000 };
+const projectImageKeys = i => ["img", ...(i === 1 ? ["exteriorImg"] : i === 2 ? ["sillTexture"] : [])];
+function projectImageProblem(index, key, image) {
+  const { maxSide, maxImagePixels, maxTotalPixels } = projectImageLimits;
+  const { naturalWidth: w, naturalHeight: h } = image;
+  if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 ||
+      w > maxSide || h > maxSide || w * h > maxImagePixels)
+    return "Слишком большое или повреждённое изображение (до 8192 px и 32 Мп).";
+  let total = w * h;
+  state.forEach((layer, i) => {
+    for (const field of projectImageKeys(i)) {
+      if (i === index && field === key) continue;
+      const existing = layer[field];
+      if (existing) total += existing.naturalWidth * existing.naturalHeight;
+    }
+  });
+  return total > maxTotalPixels ? "Общий размер изображений проекта превышает 64 Мп." : "";
+}
+
 function save() {
   historyList.push(state.map((o) => ({ ...o })));
   if (historyList.length > 18) historyList.shift();

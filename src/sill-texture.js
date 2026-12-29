@@ -72,6 +72,8 @@ function refreshSillTextureTools(o) {
         if (sel === 2) status.textContent = "Загрузка отменена: слой изменился.";
         return;
       }
+      const problem = projectImageProblem(2, "sillTexture", img);
+      if (problem) { status.textContent = problem; return; }
       projectImageFiles.set(img, file);
       save();
       layer.sillTexture = img;

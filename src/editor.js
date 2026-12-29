@@ -190,6 +190,7 @@ $("preset").onchange = (e) => {
   state[1].color = state[2].color = e.target.value;
   sync();
 };
+const photoRequests = new WeakMap();
 $("upload").onclick = () => $("file").click();
 $("file").onchange = async (e) => {
   let f = e.target.files[0];
@@ -199,6 +200,8 @@ $("file").onchange = async (e) => {
     target = state[i],
     url = URL.createObjectURL(f),
     img = new Image();
+  const request = {};
+  photoRequests.set(target, request);
   try {
     if (
       !["image/png", "image/webp", "image/jpeg"].includes(f.type) ||
@@ -207,7 +210,9 @@ $("file").onchange = async (e) => {
       throw Error();
     img.src = url;
     await img.decode();
-    if (state[i] !== target || target.locked) return;
+    if (photoRequests.get(target) !== request || state[i] !== target || target.locked) return;
+    const problem = projectImageProblem(i, "img", img);
+    if (problem) { $("status").textContent = problem; return; }
     projectImageFiles.set(img, f);
     save();
     let o = target;
@@ -231,7 +236,8 @@ $("file").onchange = async (e) => {
     $("status").textContent = "Фото загружено";
     sync();
   } catch {
-    $("status").textContent = "Выберите PNG, JPEG или WebP до 20 МБ.";
+    if (photoRequests.get(target) === request && state[i] === target)
+      $("status").textContent = "Выберите PNG, JPEG или WebP до 20 МБ.";
   } finally {
     URL.revokeObjectURL(url);
   }

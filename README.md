@@ -181,3 +181,16 @@ approximations, and no furniture is included.
 Tests: `node tests/room-background-node.cjs` and
 `python tests/room_background.py`. Set `ROOM_DEMO_DIR` to capture
 five real 1080 × 1080 canvas previews.
+
+### Editor stability checks
+
+Image uploads use the portable-project limits: at most 8192 pixels on either
+side, 32 megapixels per decoded image and 64 megapixels across all eight image
+slots. Rejected uploads leave the previous scene and Undo history intact.
+The newest photo request for a layer wins. If the composition changes while
+opening a project, the open is cancelled rather than overwriting the newer
+edits; open the file again when ready. The current composition is not
+implicitly written to disk.
+
+Regression: `node tests/editor-stability-node.cjs` and
+`python tests/editor_stability.py`.
