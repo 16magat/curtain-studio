@@ -210,6 +210,60 @@ input[type="number"] {
 .preview-controls {
   flex-wrap: wrap;
 }
+#reference-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#reference-overlay img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+}
+#reference-overlay[hidden], #reference-controls[hidden] {
+  display: none;
+}
+#reference-panel {
+  padding: 10px 12px;
+  border: 1px solid #d5dad4;
+  border-radius: 8px;
+  background: white;
+}
+#reference-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#reference-panel p {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+#reference-status:empty { display: none; }
+.reference-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.reference-toggle input { width: auto; margin: 0; }
+.reference-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  margin-top: 12px;
+}
+.reference-fields label { min-width: 0; font-size: 12px; }
+.reference-fields .row { flex-wrap: wrap; }
+.reference-fields output { white-space: nowrap; }
+.reference-fields input { margin: 8px 0; }
+.reference-actions { flex-wrap: wrap; }
+@media (max-width: 390px) {
+  .reference-fields { grid-template-columns: 1fr; }
+}
+
 .guides-toggle {
   display: inline-flex;
   align-items: center;
