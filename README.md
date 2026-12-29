@@ -72,6 +72,19 @@ view at 50 mm. The camera and plan are session-only, leaving 2D history intact.
 Free camera tests: `node tests/free-camera-node.cjs` and `python tests/free_camera.py`.
 Set `CAMERA_DEMO_DIR` to capture five real browser demo images.
 
+### Editor stability checks
+
+Image uploads use the portable-project limits: at most 8192 pixels on either
+side, 32 megapixels per decoded image and 64 megapixels across all eight image
+slots. Rejected uploads leave the previous scene and Undo history intact.
+The newest photo request for a layer wins. If the composition changes while
+opening a project, the open is cancelled rather than overwriting the newer
+edits; open the file again when ready. The current composition is not
+implicitly written to disk.
+
+Regression: `node tests/editor-stability-node.cjs` and
+`python tests/editor_stability.py`.
+
 ### Curtain rod finials (2D)
 
 Select the drawn curtain rod and choose Round (default), Cylindrical,

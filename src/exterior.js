@@ -167,6 +167,8 @@ function refreshExteriorTools(o) {
         status.textContent = "Загрузка отменена: слой окна изменился.";
         return;
       }
+      const problem = projectImageProblem(1, "exteriorImg", img);
+      if (problem) { status.textContent = problem; return; }
       projectImageFiles.set(img, file);
       save();
       windowLayer.exteriorImg = img;
