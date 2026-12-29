@@ -66,7 +66,8 @@
       for(const button of buttons){button.onclick=null;button.setAttribute("aria-pressed","false");}
       form.replaceChildren();
     }
-    return {pose:light.pose,position:light.position,planBounds:light.planBounds,drag,drawPlan,disable,dispose};
+    function restore(values){for(const [key] of fields)light.set(key,values[key]);sync();}
+    return {params:light.params,restore,pose:light.pose,position:light.position,planBounds:light.planBounds,drag,drawPlan,disable,dispose};
   }
   globalThis.Curtain3DLightingControls={create};
 })();

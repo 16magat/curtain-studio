@@ -134,6 +134,12 @@
       cancelAnimationFrame(frame);frame=0;
       sync();render(id);
     }
+    function capture(){return {...camera.pose(),preset:activePreset};}
+    function restore(saved){
+      if(!enabled||!camera.applyPose(saved))throw Error("Некорректная камера сохранённой сцены.");
+      cancelAnimationFrame(frame);frame=0;
+      sync();render(presets.has(saved.preset)?saved.preset:null);
+    }
     const pointer=e=>{
       const r=plan.getBoundingClientRect();
       return [(e.clientX-r.left)*plan.width/r.width,(e.clientY-r.top)*plan.height/r.height];
@@ -168,7 +174,7 @@
     function dispose(){
       disable();reset.onclick=null;form.replaceChildren();container.replaceChildren();
     }
-    return {preset,hasPreset:presets.has,refresh:()=>schedule(activePreset),disable,dispose};
+    return {capture,restore,preset,hasPreset:presets.has,refresh:()=>schedule(activePreset),disable,dispose};
   }
   globalThis.Curtain3DCameraControls={create};
 })();
