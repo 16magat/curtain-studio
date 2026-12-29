@@ -78,13 +78,13 @@ with sync_playwright() as p:
         assert float(page.locator("#camera-focal-range").input_value())==focal
         shots.add(image())
     assert len(shots)==4
-    page.click("#studio-camera-reset");settle()
+    page.click("#studio-front");settle()
     assert values()==base and image()==front
     # Slider and numeric value share the same camera model.
     page.locator("#camera-focal-range").focus()
     page.keyboard.press("End");settle()
     assert values()["focal"]==120
-    page.click("#studio-camera-reset");settle()
+    page.click("#studio-front");settle()
     before=values()
     drag("camera",18,-25)
     after=values()
@@ -94,20 +94,20 @@ with sync_playwright() as p:
     assert abs(target["yaw"]-after["yaw"])>.2
     assert target["x"]==after["x"] and target["distance"]==after["distance"] and target["height"]==after["height"]
     assert page.locator("#studio-front").get_attribute("aria-pressed")=="false"
-    page.click("#studio-camera-reset");settle()
+    page.click("#studio-front");settle()
     for key in keys:
         for endpoint in ("min","max"):
             field=page.locator(f"#camera-{key}-number")
             actual=set_number(key,field.get_attribute(endpoint))
             assert abs(float(page.locator(f"#camera-{key}-range").input_value())-actual)<.11
             assert -100000<actual<100000
-        page.click("#studio-camera-reset");settle()
+        page.click("#studio-front");settle()
     assert image()==front
     # Real high-angle and close-up captures, not generated illustrations.
     set_number("height",base["height"]+160)
     assert values()["pitch"] < -10 and image()!=front
     capture("high-angle.png")
-    page.click("#studio-camera-reset");settle()
+    page.click("#studio-front");settle()
     set_number("distance",65)
     set_number("focal",120)
     assert image()!=front

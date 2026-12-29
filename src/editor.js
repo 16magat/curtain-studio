@@ -1,3 +1,18 @@
+// The stored position is always the top of the layer in canvas pixels.
+// The fabric control can instead display its lower edge relative to the sill.
+let fabricRelative = true;
+function syncVerticalField(o) {
+  const field = $("fields").querySelector("[data-field=y]");
+  if (!field) return;
+  const relative = fabricRelative && (sel === 4 || sel === 5);
+  const origin = relative ? state[2].y - o.h : 0;
+  for (const input of [field, field.parentElement.querySelector("input[type=number]")]) {
+    input.min = -1080 - origin;
+    input.max = 1080 - origin;
+    input.value = o.y - origin;
+  }
+}
+
 function sync() {
   const o = state[sel];
   refreshTools(o);
@@ -8,7 +23,9 @@ function sync() {
   $("layers").replaceChildren();
   $("fields").replaceChildren();
   $("center").hidden = !sel || sel === 1;
-  $("preset").value = state[1].color;
+  const sameColor = state[1].color === state[2].color;
+  $("preset").value = sameColor ? state[1].color : "";
+  if ($("preset").selectedIndex < 0) $("preset").value = "";
   $("undo").disabled = !historyList.length;
   state.forEach((s, i) => {
     let b = document.createElement("button");
@@ -53,30 +70,46 @@ function sync() {
     label.append(select);
     $("fields").append(label);
   }
+  const isFabric = sel === 4 || sel === 5;
+  const relative = isFabric && fabricRelative;
   for (let [key, label, min, max] of [
     ["a", "Непрозрачность", 0, 100],
     ["brightness", "Яркость", 0, 200],
     ["w", "Ширина", 1, 2160],
-    ["h", "Высота", 1, sel === 3 && !o.img ? 70 : 2160],
+    ["h", sel === 1 ? "Высота окна" : sel === 3 && !o.img ? "Толщина штанги" : "Высота", 1, sel === 3 && !o.img ? 70 : 2160],
     ["x", "По горизонтали", -1080, 1080],
-    ["y", "По вертикали", -1080, 1080],
-    ["handleHeight", "Высота ручек", 40, 70],
-    ["sillOffset", "Отступ от подоконника", -60, 60],
+    ["y", relative ? "Низ от подоконника" : "Верх от края кадра", -1080, 1080],
+    ["handleHeight", o.paneCount === 1 ? "Ручка от верха рамы" : "Ручки от верха рамы", 40, 70],
     ["color", "Цвет"],
   ]) {
     if (
       (!sel && ["x", "y", "w", "h"].includes(key)) ||
             (o.img && key === "color") ||
             (key === "brightness" && !o.img) ||
-            (key === "sillOffset" && sel !== 4 && sel !== 5) ||
             (key === "handleHeight" && (sel !== 1 || o.img))
     )
       continue;
-    let el = document.createElement("label");
-    el.innerHTML =
-      '<div class="row">' + label + "<output></output></div><input>";
+    let el = document.createElement("div");
+    el.innerHTML = '<div class="row"><output></output></div><input>';
+    const row = el.firstElementChild;
+    if (key === "y" && isFabric) {
+      const mode = document.createElement("select");
+      mode.id = "vertical-reference";
+      mode.setAttribute("aria-label", "Положение ткани по вертикали");
+      mode.add(new Option("Низ от подоконника", "sill"));
+      mode.add(new Option("Верх от края кадра", "canvas"));
+      mode.value = relative ? "sill" : "canvas";
+      mode.onchange = () => {
+        fabricRelative = mode.value === "sill";
+        sync();
+        $("vertical-reference").focus();
+      };
+      row.prepend(mode);
+    } else row.prepend(label);
+    const position = value => key === "y" && relative ? value + state[2].y - o.h : value;
     let inp = el.querySelector("input"),
       out = el.querySelector("output");
+    inp.setAttribute("aria-label", label);
     inp.type = min === undefined ? "color" : "range";
     if (min !== undefined) {
       inp.min = min;
@@ -99,20 +132,21 @@ function sync() {
       out.replaceChildren(num);
       num.onchange = () => {
         if (!Number.isFinite(num.valueAsNumber)) {
-          num.value = o[key];
+          num.value = inp.value;
+          return;
+        }
+        const value = bound(position(num.valueAsNumber), min, max);
+        if (value === o[key]) {
+          num.value = inp.value;
           return;
         }
         save();
-        changeDimension(o, key, num.valueAsNumber, min, max);
+        changeDimension(o, key, value, min, max);
         sync();
       };
       update = () => {
-        num.value = o[key];
+        num.value = inp.value;
       };
-    }
-    if (key === "sillOffset") {
-      inp.step = 1;
-      inp.disabled = !!o.locked;
     }
     inp.dataset.field = key;
     let started = false;
@@ -120,7 +154,7 @@ function sync() {
       if (!started) save();
       started = true;
       if (["x", "y", "w", "h"].includes(key)) {
-        changeDimension(o, key, +inp.value, min, max);
+        changeDimension(o, key, position(+inp.value), min, max);
         if (o.ratio && ["w", "h"].includes(key)) {
           for (const el of $("fields").querySelectorAll(
             "[data-field=w],[data-field=h]",
@@ -130,14 +164,7 @@ function sync() {
               el.value;
           }
         }
-            } else if (key === "sillOffset") {
-        if (o.locked) return;
-        o.sillOffset = +inp.value;
-        o.y = sillPosition(o);
-
-        const yInput = $("fields").querySelector("[data-field=y]");
-        yInput.value = o.y;
-        yInput.parentElement.querySelector("input[type=number]").value = o.y;
+        if (isFabric) syncVerticalField(o);
       } else o[key] = min === undefined ? inp.value : +inp.value;
       update();
       draw();
@@ -147,7 +174,15 @@ function sync() {
       if (key === "a" || key === "color") sync();
     };
     $("fields").append(el);
-        if (key === "brightness") {
+    if (key === "y" && isFabric) {
+      syncVerticalField(o);
+      if (relative) {
+        const hint = document.createElement("small");
+        hint.textContent = "0 — вровень, минус — выше, плюс — ниже (px)";
+        el.append(hint);
+      }
+    }
+    if (key === "brightness") {
       const reset = document.createElement("button");
       reset.type = "button";
       reset.textContent = "Сбросить яркость";
@@ -163,12 +198,14 @@ function sync() {
   draw();
 }
 $("center").onclick = () => {
-  save();
-  state[sel].x = bound(
+  const x = bound(
     state[1].x + (state[1].w - state[sel].w) / 2,
     -1080,
     1080,
   );
+  if (state[sel].locked || x === state[sel].x) return;
+  save();
+  state[sel].x = x;
   sync();
 };
 $("undo").onclick = () => {
@@ -243,7 +280,7 @@ $("file").onchange = async (e) => {
   }
 };
 cv.onpointerdown = (e) => {
-  if (!sel || drag || state[sel].locked || state[sel].hidden) return;
+  if (!sel || drag || state[sel].locked || state[sel].hidden || !state[sel].a) return;
   cv.setPointerCapture(e.pointerId);
   drag = {
     id: e.pointerId,
@@ -254,6 +291,7 @@ cv.onpointerdown = (e) => {
 };
 cv.onpointermove = (e) => {
   if (drag?.id !== e.pointerId) return;
+  if (!drag.moved && e.clientX === drag.x && e.clientY === drag.y) return;
   if (!drag.moved) save();
   drag.moved = true;
   for (let key of ["x", "y"])
@@ -268,6 +306,9 @@ cv.onpointermove = (e) => {
         ),
       ),
     );
+  const x = $("fields").querySelector("[data-field=x]");
+  x.value = x.parentElement.querySelector("input[type=number]").value = state[sel].x;
+  syncVerticalField(state[sel]);
   draw();
 };
 cv.onlostpointercapture = () => {

@@ -4,7 +4,7 @@
 
 1. Выберите слой слева. Для каждой части изделия используйте отдельное изображение с прозрачным фоном. При загрузке целой шторы скройте демо-вуаль.
 2. Перетаскивайте выбранный слой на холсте. Для точной настройки введите число пикселей и нажмите Enter. У загруженного фото пропорции связаны по умолчанию.
-3. «К оси карниза» совмещает верх ткани с серединой штанги. «Низ к подоконнику» перемещает ткань к верхнему краю подоконника. Кнопки изменяют положение без растяжения. «Закрепить» блокирует перемещение и размер. «Скрыть» сохраняет исходную непрозрачность.
+3. «К оси карниза» совмещает верх ткани с серединой штанги. «Низ к подоконнику» перемещает ткань к верхнему краю подоконника. Для шторы и вуали выберите «Низ от подоконника» (0 — вровень, отрицательное значение — выше) или «Верх от края кадра». Смена отсчёта не перемещает ткань. Кнопки изменяют положение без растяжения. «Закрепить» блокирует перемещение и размер. «Скрыть» сохраняет исходную непрозрачность.
 4. Скачайте товарное фото 1080 × 1080 или нажмите «Сохранить проект» в левой панели. Файл `.curtain.json` содержит все параметры слоёв и оригиналы фотографий, пейзаж и текстуру. Чтобы продолжить работу после перезагрузки или на другом компьютере, нажмите «Открыть проект» и выберите этот файл. Интернет не нужен. Открытие можно отменить кнопкой «Назад»; повреждённый или несовместимый файл не заменяет сцену.
 
 Формат проекта версионирован (версия 1). Для безопасного открытия поддерживаются только вложенные PNG, JPEG и WebP, до 20 МБ, 8192 px по любой стороне и 32 Мп на изображение, суммарно до 64 Мп; файл проекта до 214 МБ. Внешние ссылки не поддерживаются. Файл содержит исходные фотографии, поэтому передавайте его только тем, кому разрешён доступ к ним. Шаблоны по-прежнему хранят только параметры, без изображений.
@@ -55,7 +55,7 @@ yaw/pitch aims right/up. The target stays within the scene bounds, and the eye
 stays at least 18 cm in front of the nearest object.
 
 The virtual square sensor measures 36 x 36 mm. Focal length is 24-120 mm;
-field of view = 2 * atan(36 / (2 * focal length)). Reset returns the frontal
+field of view = 2 * atan(36 / (2 * focal length)). «Прямо» returns the frontal
 view at 50 mm. The camera and plan are session-only, leaving 2D history intact.
 
 ## Разработка
@@ -122,7 +122,7 @@ fabric detail uses a 100 mm lens, a 12-degree view and a target inside the
 visible fabric mesh. Hide both fabric layers in 2D to disable that view.
 The target and distance adapt to the scene dimensions. Selecting a view
 updates the plan and all manual camera controls; subsequent manual edits
-clear its highlighted button. Reset restores the exact original frontal view.
+clear its highlighted button. «Прямо» restores the exact original frontal view.
 No mesh or lighting changes are made.
 
 Test with `node tests/camera-presets-node.cjs` and
