@@ -39,13 +39,13 @@
       <hr />
       <h3>Сцена</h3>
       <select id="preset" aria-label="Шаблон окна">
+        <option value="" disabled>Свои цвета</option>
         <option value="#f6f5f0">Белое окно</option>
         <option value="#915e3c">Орех</option>
         <option value="#383e42">Графит</option>
       </select>
       <p>
-        Цвет применяется к рисованной раме и подоконнику. Чтобы скрыть слой,
-        поставьте непрозрачность 0 %.
+        Цвет применяется к рисованной раме и подоконнику. Чтобы временно убрать слой, нажмите «Скрыть».
       </p>
       <hr />
       <button id="reset">Вернуть демо</button>
@@ -205,7 +205,6 @@
           <fieldset id="studio-camera-panel" class="camera-panel" disabled>
             <legend>Настройки камеры</legend>
             <div id="studio-camera-fields"></div>
-            <button type="button" id="studio-camera-reset">Сбросить камеру</button>
           </fieldset>
           <fieldset id="studio-lighting-panel" class="camera-panel" disabled>
             <legend>Освещение</legend>
@@ -222,7 +221,7 @@
           <div id="studio-preview" aria-label="Квадратный 3D-предпросмотр"></div>
           <footer class="studio-controls">
             <div class="row camera-presets" role="group" aria-label="Готовые ракурсы">
-              <button type="button" id="studio-front" data-camera-preset="front" aria-pressed="true" disabled>Прямо</button>
+              <button type="button" id="studio-front" title="Вернуть исходное положение камеры" data-camera-preset="front" aria-pressed="true" disabled>Прямо</button>
               <button type="button" id="studio-left15" data-camera-preset="left15" aria-pressed="false" disabled>Слева 15°</button>
               <button type="button" id="studio-right15" data-camera-preset="right15" aria-pressed="false" disabled>Справа 15°</button>
               <button type="button" id="studio-detail" data-camera-preset="detail" aria-pressed="false" disabled>Деталь ткани</button>
