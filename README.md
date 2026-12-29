@@ -23,7 +23,7 @@
 физические размеры. Белый фон, фиксированное мягкое освещение и перспективная
 камера работают офлайн через локальный WebGL без библиотек. Фотографии и
 текстуры заменены демонстрационными материалами; точная геометрия плотной
-шторы, управление светом и экспорт 3D пока не реализованы.
+шторы пока не реализованы; управление светом и сохранение 3D-кадров описаны ниже.
 При возвращении в 2D исходные слои, изображения, история и проект остаются
 без изменений, а ресурсы WebGL освобождаются. Если WebGL недоступен, вернитесь
 в 2D и проверьте настройки аппаратного ускорения браузера.
@@ -123,6 +123,41 @@ Tests: `node tests/studio-lighting-node.cjs` and
 `python tests/studio_lighting.py`. Set `LIGHTING_DEMO_DIR` to capture
 five real preview screenshots.
 
+
+### Named 3D scenes and photo export (#22)
+
+In 3D mode, use **Сохранение и экспорт** below the camera view.
+Enter a name and choose **Сохранить новую**. Select a saved scene to open,
+rename, update or delete it (overwrite/update/delete ask for confirmation).
+Up to 30 named snapshots are stored locally in a separate versioned
+localStorage key. They restore product geometry from the original layer
+parameters, exact camera eye/target/focal length, light settings, background
+mode and room materials, independently of whatever is now open in 2D.
+The 2D project, presets, history and original photos are not modified.
+The existing 3D preview uses simplified geometry and does not render imported
+2D photographs or textures; those files are not stored in these snapshots.
+The format has an optional versioned fabric-settings adapter for the separate
+fabric module (#42); it captures and restores that module's parameters when
+the module is present. A scene requiring a missing module is rejected safely.
+These scenes are browser-local, not portable .curtain.json files.
+
+Choose PNG, JPEG or WebP, 1080/2048/3000 square pixels, and (for lossy formats)
+10–100% quality. **Скачать фото** renders the same camera at the actual
+requested resolution using the existing WebGL renderer and shadow maps, then
+restores the preview size. It downloads only the camera bitmap; no overlays,
+plan or controls. The background is opaque in all formats. If the device
+cannot allocate the requested framebuffer or the browser lacks a requested
+encoder, the operation reports an error instead of downloading a wrong file.
+Large renders may take longer on software WebGL. Shadow maps keep their
+existing resolution, so higher output resolution does not add shadow-map detail.
+
+Tests: `node tests/scene-export-node.cjs` and
+`python tests/scene_export.py`. The latter checks persistence across reloads,
+pixel-exact 1080 PNG exports, real larger JPEG/WebP dimensions and unchanged
+2D state, and writes demo images to `docs/scene-export-demo` (override with
+`SCENE_EXPORT_DEMO_DIR`).
+
+
 ### Room background (#19)
 
 In 3D mode select White background (default catalog mode) or Room interior.
@@ -141,7 +176,7 @@ product-sized, so shadows are concentrated around the product instead of
 the entire room. This is an open-front, ceiling-free studio set with
 inward-facing floor and side walls; extreme camera poses can view through
 these cutaway surfaces. The materials are lightweight procedural
-approximations, and no furniture or 3D-export controls are included.
+approximations, and no furniture is included.
 
 Tests: `node tests/room-background-node.cjs` and
 `python tests/room_background.py`. Set `ROOM_DEMO_DIR` to capture
